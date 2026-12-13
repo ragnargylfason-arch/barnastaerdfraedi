@@ -967,6 +967,61 @@ function mandala(z){let step=45,col='#ff94c2',form='f';
  [['f','Ferningur'],['t','Þríhyrningur'],['h','Blað']].forEach(([k,t])=>$('.f',z).append(btn(t,()=>{form=k;draw()})));
  ['#ff94c2','#a474ff','#ffb300','#00a8e8','#18b56a'].forEach(c=>{const b=btn('&nbsp;',()=>{col=c;draw()});b.style.background=c;b.setAttribute('aria-label','Litur');$('.c',z).append(b)});draw()}
 
+/* ---------- markvissir leikir í stað frjálsrar teikningar (ekki í körfuboltaútgáfunni) ---------- */
+const ROUNDS=6;
+function gameDone(z,c,first,again){party();z.innerHTML=`<h2>🏁 Leikurinn er búinn!</h2><p>Þú leystir ${ROUNDS} þrautir og ${first} þeirra í fyrstu tilraun.</p><div class="row"></div>`;
+ $('.row',z).append(btn('✏️ Áfram í æfingar',()=>open(c,'quiz'),'main'),btn('🔁 Spila aftur',again))}
+
+/* þraut: hálf mynd er tilbúin, hún málar spegilmyndina */
+const MIRROR=[{axis:'v',side:0,n:3,two:false},{axis:'v',side:1,n:4,two:false},{axis:'h',side:0,n:4,two:false},{axis:'v',side:0,n:6,two:true},{axis:'h',side:1,n:6,two:true},{axis:'vh',side:0,n:4,two:false}];
+const MN=8,PINK='#ff94c2',PURPLE='#a474ff';
+function mirrorTask(t){const w=t.axis==='h'?MN:MN/2,h=t.axis==='v'?MN:MN/2;let cells;
+ for(;;){cells=[[rnd(w),rnd(h)]];
+  for(let k=0;k<99&&cells.length<t.n;k++){const[x,y]=pick(cells),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]),a=x+dx,b=y+dy;
+   if(a>=0&&a<w&&b>=0&&b<h&&!cells.some(p=>p[0]===a&&p[1]===b))cells.push([a,b])}
+  /* a.m.k. einn reitur þarf að vera 2 reiti frá ásnum, svo það þurfi að telja */
+  const far=cells.some(([x,y])=>(t.axis!=='h'&&x<MN/2-2)||(t.axis!=='v'&&y<MN/2-2));
+  if(cells.length===t.n&&far)break}
+ const given=new Map(),want=new Map();
+ cells.forEach(([x,y],i)=>{const col=t.two&&i>=t.n/2?PURPLE:PINK;
+  if(t.side){if(t.axis==='v')x=MN-1-x;else y=MN-1-y}
+  given.set(x+','+y,col);
+  const mx=MN-1-x,my=MN-1-y;
+  (t.axis==='v'?[[mx,y]]:t.axis==='h'?[[x,my]]:[[mx,y],[x,my],[mx,my]]).forEach(p=>want.set(p.join(),col))});
+ return{given,want}}
+function mirrorGame(z,c,no=0,first=0){if(no>=ROUNDS)return gameDone(z,c,first,()=>mirrorGame(z,c));
+ const t=MIRROR[no],{given,want}=mirrorTask(t),mine=new Map();let col=PINK,over=false,tries=0,bad=new Set();
+ z.innerHTML=`<h2>🪞 Speglaðu myndina (${no+1} af ${ROUNDS})</h2><div>${t.axis==='vh'?'Núna eru <b>tveir</b> spegilásar. Málaðu spegilmyndirnar í hina þrjá hlutana.':'Málaðu spegilmyndina hinum megin við fjólubláa strikið.'}</div><div class="row c"></div><svg class="board" viewBox="0 0 ${MN*U} ${MN*U}" role="img" aria-label="Reitaborð"></svg><div class="msg" aria-live="polite"></div><div class="row g"></div>`;
+ const svg=$('svg',z),mid=MN*U/2,draw=()=>{let s='';for(let x=0;x<MN;x++)for(let y=0;y<MN;y++){const k=x+','+y;s+=`<rect data-k="${k}" x="${x*U}" y="${y*U}" width="${U}" height="${U}" fill="${given.get(k)||mine.get(k)||'#fff'}" stroke="#f3b6d6"/>`}
+  bad.forEach(k=>{const[x,y]=k.split(',');s+=`<path d="M${x*U+6} ${y*U+6}l12 12m0 -12l-12 12" stroke="#4a1242" stroke-width="3" pointer-events="none"/>`});
+  if(t.axis!=='h')s+=`<path d="M${mid} 0V${MN*U}" stroke="#5b21d6" stroke-width="3.5" pointer-events="none"/>`;
+  if(t.axis!=='v')s+=`<path d="M0 ${mid}H${MN*U}" stroke="#5b21d6" stroke-width="3.5" pointer-events="none"/>`;svg.innerHTML=s};
+ if(t.two)[[PINK,'Bleikur'],[PURPLE,'Fjólublár']].forEach(([v,name],i)=>{const b=btn(name,()=>{col=v;[...$('.c',z).children].forEach(x=>x.style.outline=x===b?'4px solid #4a1242':'')});b.style.background=v;if(!i)b.style.outline='4px solid #4a1242';$('.c',z).append(b)});
+ svg.onclick=e=>{const k=e.target.dataset.k;if(over||!k)return;if(given.has(k))return verdict(z,null,'Þessi hluti er tilbúinn. Málaðu hinum megin við strikið.');
+  mine.get(k)===col?mine.delete(k):mine.set(k,col);bad.clear();verdict(z,null,'');beep([600]);draw()};
+ const check=btn('✅ Staðfesta',()=>{if(over||!mine.size)return;tries++;
+  bad=new Set([...mine.keys()].filter(k=>want.get(k)!==mine.get(k)));const miss=[...want.keys()].filter(k=>!mine.has(k)).length;
+  if(!bad.size&&!miss){over=true;if(tries===1)first++;give(2);party();verdict(z,true,'🎉 Rétt speglað! +2 💖');check.remove();$('.g',z).append(btn(no+1<ROUNDS?'Næsta þraut ➡️':'Klára leikinn 🏁',()=>mirrorGame(z,c,no+1,first),'main'))}
+  else{nope();const w=bad.size,parts=[];if(w)parts.push(`${w} ${w===1?'reitur er ekki réttur':'reitir eru ekki réttir'} (merktir með ✕)`);if(miss)parts.push(`það vantar ${miss} ${miss===1?'reit':'reiti'}`);
+   const txt=parts.join(' og ');verdict(z,false,txt[0].toUpperCase()+txt.slice(1)+'. Teldu hve langt hver reitur er frá strikinu.')}draw()},'main');
+ $('.g',z).append(check);draw()}
+
+/* þraut: hve mikið þarf að snúa / hve margir armar verða */
+const PETAL='M0 0C18-15 52-13 70 0C52 13 18 15 0 0Z';
+const wheel=(n,step)=>{let s='<circle r="78" fill="none" stroke="#f3b6d6" stroke-width="2" stroke-dasharray="5 5"/>';for(let i=0;i<n;i++)s+=`<g transform="rotate(${i*step-90})"><path d="${PETAL}" fill="${i?'#ff94c2':'#a474ff'}" fill-opacity=".55" stroke="#4a1242" stroke-width="1.5"/><circle cx="70" r="4" fill="#4a1242"/></g>`;return`<svg viewBox="-85 -85 170 170" width="260" aria-hidden="true">${s}<circle r="4" fill="#4a1242"/></svg>`};
+function turnGame(z,c){const easy=shuffle([3,4,6]),angleTasks=[...easy,8],countTasks=shuffle([5,6,8,12]).slice(0,2);
+ const tasks=[...angleTasks.map(n=>({n,ask:'angle'})),...countTasks.map(n=>({n,ask:'count'}))];
+ let no=0,first=0;(function next(){if(no>=ROUNDS)return gameDone(z,c,first,()=>turnGame(z,c));
+  const{n,ask}=tasks[no],step=360/n;let sel=0,over=false,tries=0;
+  z.innerHTML=`<h2>❄️ Gluggaskraut (${no+1} af ${ROUNDS})</h2><div>${ask==='angle'?`Skrautið á að hafa <b>${n} arma</b> með jöfnu bili. Um hve margar gráður þarf að snúa á milli arma?`:`Hver armur er snúinn um <b>${step}°</b> frá þeim næsta. Hve marga arma þarf til að fylla hringinn?`}</div><div class="pic p">${wheel(1,step)}</div><div class="row o"></div><div class="msg" aria-live="polite"></div><div class="row g"></div>`;
+  const check=btn('✅ Staðfesta',()=>{if(over||!sel)return;tries++;const ok=sel===(ask==='angle'?step:n);
+   $('.p',z).innerHTML=ask==='angle'?wheel(n,sel):wheel(sel,step);
+   if(ok){over=true;if(tries===1)first++;give(2);party();verdict(z,true,`🎉 Rétt! ${ask==='angle'?`360 : ${n} = ${step}°`:`360 : ${step} = ${n} armar`}. +2 💖`);check.remove();no++;$('.g',z).append(btn(no<ROUNDS?'Næsta þraut ➡️':'Klára leikinn 🏁',next,'main'))}
+   else{nope();const total=ask==='angle'?n*sel:sel*step;verdict(z,false,(total<360?'Hringurinn fyllist ekki. ':'Armarnir fara meira en hringinn. ')+'Allur hringurinn er 360°.')}},'main');
+  (ask==='angle'?[30,45,60,90,120]:[4,5,6,8,12]).forEach(v=>{const b=btn(ask==='angle'?v+'°':''+v,()=>{if(over)return;sel=v;[...$('.o',z).children].forEach(x=>x.classList.toggle('on',x===b));verdict(z,null,'')});$('.o',z).append(b)});
+  $('.g',z).append(check)})()}
+if(!SON){PLAY.paint=mirrorGame;PLAY.mandala=turnGame;GAMES.paint='🪞 Speglaðu myndina'}
+
 hearts();status();home();
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
