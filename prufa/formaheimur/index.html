@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRUFA · Formaheimurinn</title>
+<meta name="claude:search" content="Bleikur rúmfræðileikur á íslensku fyrir um 10 ára börn. Sex kaflar um ferhyrninga, þríhyrninga, horn, flutninga, speglun og snúning með skýringum, þremur erfiðleikastigum, leikjum og stöðu sem vistast.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#4a1242;--pink:#ff9ec8;--soft:#ffe3f1;--lilac:#c9a7ff;--gold:#ffd35c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--ink);font-size:19px;line-height:1.4;min-height:100vh;background:radial-gradient(#fff 2px,transparent 3px) 0 0/46px 46px,linear-gradient(165deg,#ffd6e8,#fde4f1 45%,#ecdfff) fixed}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 70px}
+.card{background:#fff;border-radius:28px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #d9709f26;border:3px solid #ffd0e8}
+h1,h2,h3{margin:0 0 8px;line-height:1.15;font-weight:800}
+button{font:inherit;font-weight:700;color:var(--ink);border:0;border-radius:999px;padding:11px 20px;background:var(--soft);box-shadow:0 4px 0 #e58cbc;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #e58cbc}
+button.on,button.main{background:linear-gradient(#ffc4de,#ffadd0);color:var(--ink);box-shadow:0 4px 0 #e58cbc}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:4px solid #7c3aed}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+svg{max-width:100%;height:auto}
+header{display:flex;gap:10px;align-items:center}
+header h1{font-size:clamp(1.4rem,6vw,2.2rem);color:#c2457f;text-shadow:0 3px 0 #fff;margin:0}
+header .uni{width:clamp(56px,16vw,88px);flex:none;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-5deg)}}
+#hearts{margin-left:auto;background:#fff;border-radius:99px;padding:5px 15px;font-weight:800;white-space:nowrap}
+#saved{font-size:.85rem;text-align:center;color:#6b1d55}
+.chap{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border-radius:26px;padding:14px 16px;margin:12px 0;background:#fff;border:3px solid #ffd0e8}
+.chap .ico{font-size:2.3rem}
+.chap small{display:block;font-weight:500}
+.chap .gems{margin-left:auto;white-space:nowrap}
+.tag{background:var(--gold);border-radius:99px;padding:1px 9px;font-size:.8rem;margin-left:6px}
+.def{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}
+.def ul{margin:0;padding-left:20px}
+@media(max-width:500px){.def{grid-template-columns:1fr}.def>svg,.def>div:first-child{margin:auto}}
+.tip{background:#fff3c9;border-radius:16px;padding:8px 14px;margin:10px 0}
+.opts{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.opts.one{grid-template-columns:1fr}
+.opts button{border-radius:22px;min-height:56px;background:#fff0f7}
+.opts button svg{display:block;margin:auto}
+.opts button.right{background:#bff2d3;color:var(--ink)}
+.opts button.wrong{background:#ffc6c6;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.msg{font-weight:700;text-align:center;min-height:1.5em;margin:10px 0}
+.bar{height:16px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lilac));transition:width .4s}
+.pic{text-align:center}.pic svg{display:block;margin:6px auto}
+.board{display:block;margin:auto;width:100%;max-width:460px;touch-action:none;background:#fff7fb;border-radius:18px}
+.conf{position:fixed;top:-30px;font-size:22px;pointer-events:none;z-index:9;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+svg.board{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+.msg.ok,.msg.no{border-radius:18px;padding:14px;font-size:1.1rem;border:3px solid}
+.msg.ok{background:#d6f7e3;border-color:#1fae6a}
+.msg.no{background:#ffe6e6;border-color:#ee7777}
+.opts button.sel,button.sel{background:#ffd35c;outline:5px solid var(--ink);outline-offset:-5px}
+button.miss{outline:5px dashed #1fae6a;outline-offset:-5px}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prufa Formaheimur">
+<meta name="theme-color" content="#ffd6e8">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:50;background:#ffd35c;color:#222;border-bottom:3px solid #222;padding:8px;text-align:center;font:700 14px system-ui,sans-serif">🧪 PRÓFUNARÚTGÁFA · árangur barnanna breytist ekki <button id="nullstilla" style="margin-left:8px;min-height:32px;padding:4px 10px;font-size:13px">↺ Núllstilla</button></div>
+<div class="wrap">
+<header>
+<svg class="uni" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 42Q2 62 14 92Q26 80 36 82Z" fill="#c9a7ff"/><path d="M50 3L60 32H42Z" fill="#ffd35c" stroke="#4a1242" stroke-width="3" stroke-linejoin="round"/><path d="M28 36L30 16L44 30ZM72 36L72 16L58 30Z" fill="#fff" stroke="#4a1242" stroke-width="3" stroke-linejoin="round"/><ellipse cx="52" cy="60" rx="30" ry="32" fill="#fff" stroke="#4a1242" stroke-width="3"/><path d="M30 40Q42 24 62 32Q48 34 44 48Q38 40 30 40Z" fill="#ff94c2"/><path d="M36 58q6-7 12 0M58 58q6-7 12 0" fill="none" stroke="#4a1242" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="53" cy="77" rx="17" ry="11" fill="#ffd0e8"/><path d="M45 77q8 7 16 0" fill="none" stroke="#4a1242" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="69" r="5" fill="#ff9ccb"/><circle cx="73" cy="69" r="5" fill="#ff9ccb"/></svg>
+<div><h1>Formaheimurinn</h1></div>
+<div id="hearts" aria-live="polite">💖 0</div>
+</header>
+<main id="app"></main>
+<div id="saved" aria-live="polite"></div>
+</div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const rnd=n=>Math.random()*n|0, pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild}
+function btn(text,fn,cls){const b=document.createElement('button');b.innerHTML=text;b.onclick=fn;if(cls)b.className=cls;return b}
+
+/* ---------- vistun í tækinu ---------- */
+const KEY='formaStada2_prufa', CH=['sams','flut','speg','snun','horn','summa','ferh','thri'];
+function clean(o){const r={hearts:0,seen:{},lvl:{},weak:{},list:{},last:'',t:0};if(!o||typeof o!=='object')return r;
+ r.hearts=Math.max(0,+o.hearts||0);r.t=+o.t||0;r.last=CH.includes(o.last)?o.last:'';
+ for(const c of CH){if(o.seen&&o.seen[c])r.seen[c]=1;const l=o.lvl&&+o.lvl[c];if(l>0)r.lvl[c]=Math.min(3,l);const w=o.weak&&+o.weak[c];if(w>0)r.weak[c]=Math.min(9,w)}
+ for(let p=0;p<9;p++){const v=o.list&&+o.list[p];if(v>0&&v<4)r.list[p]=v}if(o.mult&&typeof o.mult==='object')r.mult=o.mult;r.test=+o.test||0;return r}
+function merge(a,b){const n=a.t>=b.t?a:b,r=clean(n);r.hearts=Math.max(a.hearts,b.hearts);
+ for(const c of CH){if(a.seen[c]||b.seen[c])r.seen[c]=1;const l=Math.max(a.lvl[c]||0,b.lvl[c]||0);if(l)r.lvl[c]=l}r.list={...(n===a?b:a).list,...n.list};return r}
+function readLocal(){let o=null,old=0;try{o=JSON.parse(localStorage.getItem(KEY));old=0}catch(e){}const r=clean(o);if(!o)r.hearts=old;return r}
+let P=readLocal(), stored=true;
+function status(){$('#saved').textContent=stored?window.self===window.top?'💾 Staðan vistast í þessu tæki':'⚠️ Hér geymist staðan aðeins þar til vafranum er lokað':'⚠️ Næ ekki að vista. Slökktu á einkavafri (Private Browsing).'}
+function save(){P.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P));stored=true}catch(e){stored=false}hearts();status()}
+function hearts(){$('#hearts').textContent='💖 '+P.hearts}
+
+/* niðurstaða eftir Staðfesta */
+const verdict=(z,ok,t)=>{const m=$('.msg',z);m.textContent=t;m.className='msg'+(ok==null?'':ok?' ok':' no')};
+
+/* ---------- hljóð og fögnuður ---------- */
+let ac;function beep(notes){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+const yay=()=>beep([659,784,1047]), nope=()=>beep([262,220]);
+function party(){yay();for(let i=0;i<34;i++){const d=el(`<div class="conf" aria-hidden="true">${pick(['💖','✨','🌸','🦄','⭐','🎀'])}</div>`);d.style.left=rnd(96)+'vw';d.style.animationDelay=Math.random()*.5+'s';document.body.append(d);setTimeout(()=>d.remove(),2500)}}
+function give(n){P.hearts+=n;save()}
+
+/* ---------- form: búin til af handahófi, merkingar reiknaðar út ---------- */
+const NAMES={ferningur:'Ferningur',retthyrningur:'Rétthyrningur',samsidungur:'Samsíðungur',trapisa:'Trapisa',jafnhlida:'Jafnhliða þríhyrningur',jafnarma:'Jafnarma þríhyrningur',rett:'Rétthyrndur þríhyrningur'};
+const QUADS=['ferningur','retthyrningur','samsidungur','trapisa'], TRIS=['jafnhlida','jafnarma','rett'];
+const BASE={ferningur:'#ffb3d4',retthyrningur:'#ffe08a',samsidungur:'#c9a7ff',trapisa:'#a8e6ff',jafnhlida:'#ffc2a1',jafnarma:'#b9f2c4',rett:'#f7a8ff'};
+const rad=d=>d*Math.PI/180;
+function basePts(k,vary){const v=(a,b)=>vary?a+Math.random()*(b-a):(a+b)/2;
+ if(k==='ferningur')return[[0,0],[100,0],[100,100],[0,100]];
+ if(k==='retthyrningur'){const h=v(45,62);return[[0,0],[115,0],[115,h],[0,h]]}
+ if(k==='samsidungur'){const a=rad(v(52,64)),s=v(62,72),dx=s*Math.cos(a),h=s*Math.sin(a);return[[dx,0],[dx+115,0],[115,h],[0,h]]}
+ if(k==='trapisa'){const t=v(45,65),l=v(22,(120-t)*.7),h=v(58,75);return[[l,0],[l+t,0],[125,h],[0,h]]}
+ if(k==='jafnhlida')return[[50,0],[100,86.6],[0,86.6]];
+ if(k==='jafnarma'){const a=rad((vary?pick([32,40,115,120]):40)/2),s=100;return[[s*Math.sin(a),0],[2*s*Math.sin(a),s*Math.cos(a)],[0,s*Math.cos(a)]]}
+ return[[0,0],[v(110,125),v(62,72)],[0,v(62,72)]].map((p,i,q)=>i===1?[p[0],q[2][1]]:p)}
+function geo(p){const n=p.length,E=p.map((a,i)=>[p[(i+1)%n][0]-a[0],p[(i+1)%n][1]-a[1]]),L=E.map(e=>Math.hypot(...e));
+ const groups=[],eq=L.map(()=>0);L.forEach((l,i)=>{if(eq[i])return;const same=L.map((m,j)=>Math.abs(m-l)<.01?j:-1).filter(j=>j>=0);if(same.length>1){groups.push(1);same.forEach(j=>eq[j]=groups.length)}});
+ const par=L.map(()=>0);let pc=0;if(n===4)for(const i of[0,1])if(Math.abs(E[i][0]*E[i+2][1]-E[i][1]*E[i+2][0])/(L[i]*L[i+2])<.001){pc++;par[i]=par[i+2]=pc}
+ const right=p.map((_,i)=>{const a=E[(i+n-1)%n],b=E[i];return Math.abs(a[0]*b[0]+a[1]*b[1])/(L[(i+n-1)%n]*L[i])<.001});
+ return{E,L,eq,par,right}}
+/* stig 1: allar merkingar, fastir litir, bein form. stig 2: snúin, nýir litir, engir hornakassar. stig 3: engar merkingar */
+function shape(k,lv=1,size=170,o={}){
+ let p=basePts(k,lv>1);const g=geo(p);
+ const a=rad(o.rot!=null?o.rot:lv>1?rnd(24)*15:0);p=p.map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]);
+ const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+ p=p.map(([x,y])=>[x-cx+80,y-cy+80]);const n=p.length,col=o.color||(lv>1?pick(Object.values(BASE)):BASE[k]);
+ let m='';const marks=o.marks!=null?o.marks:lv<3;
+ if(marks)for(let i=0;i<n;i++){const A=p[i],B=p[(i+1)%n],l=g.L[i],ux=(B[0]-A[0])/l,uy=(B[1]-A[1])/l,x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,c=g.eq[i];
+  for(let j=0;j<c;j++){const s=(j-(c-1)/2)*6+(g.par[i]?11:0),X=x+ux*s,Y=y+uy*s;m+=`<path d="M${X-uy*7} ${Y+ux*7}L${X+uy*7} ${Y-ux*7}" stroke="#d9488a" stroke-width="3"/>`}
+  const q=g.par[i];if(q){const dir=i<2?1:-1,dx=ux*dir,dy=uy*dir;for(let j=0;j<q;j++){const s=-6-j*7,X=x+dx*s,Y=y+dy*s;m+=`<path d="M${X-dx*6-dy*6} ${Y-dy*6+dx*6}L${X} ${Y}L${X-dx*6+dy*6} ${Y-dy*6-dx*6}" fill="none" stroke="#5b21d6" stroke-width="3"/>`}}}
+ if(marks&&lv<2)p.forEach((v,i)=>{if(!g.right[i])return;const u=q=>{const l=Math.hypot(q[0]-v[0],q[1]-v[1]);return[(q[0]-v[0])/l*13,(q[1]-v[1])/l*13]},A=u(p[(i+n-1)%n]),B=u(p[(i+1)%n]);m+=`<path d="M${v[0]+A[0]} ${v[1]+A[1]}l${B[0]} ${B[1]}l${-A[0]} ${-A[1]}" fill="none" stroke="#4a1242" stroke-width="2.5"/>`});
+ return`<svg viewBox="-8 -8 176 176" width="${size}" height="${size}" aria-hidden="true"><polygon points="${p.join(' ')}" fill="${col}" stroke="#4a1242" stroke-width="3.5" stroke-linejoin="round"/>${m}</svg>`}
+/* ---------- horn, klukkur og rúðunet ---------- */
+const pt=(cx,cy,r,deg)=>[cx+r*Math.cos(rad(deg)),cy-r*Math.sin(rad(deg))];
+function angleSvg(d,{rot=0,box=false,pro=false,size=230}={}){
+ const c=[110,pro?120:110],A=pt(...c,95,rot),B=pt(...c,95,rot+d);let s='';
+ if(pro){s+=`<path d="M10 120A100 100 0 0 1 210 120Z" fill="#fff3c9" stroke="#c99a00"/>`;for(let i=0;i<=180;i+=10){const a=pt(...c,100,i),b=pt(...c,91,i),t=pt(...c,80,i),u=pt(...c,66,i);s+=`<path d="M${a}L${b}" stroke="#4a1242"/><text x="${t[0]}" y="${t[1]+3}" font-size="9" text-anchor="middle" fill="#4a1242">${i}</text><text x="${u[0]}" y="${u[1]+3}" font-size="7" text-anchor="middle" fill="#d9488a">${180-i}</text>`}}
+ if(box){const a=pt(...c,18,rot),b=pt(...c,18,rot+90),k=[a[0]+b[0]-c[0],a[1]+b[1]-c[1]];s+=`<path d="M${a}L${k}L${b}" fill="none" stroke="#d9488a" stroke-width="3"/>`}
+ else{const a=pt(...c,24,rot),b=pt(...c,24,rot+d);s+=`<path d="M${a}A24 24 0 ${d>180?1:0} 0 ${b}" fill="none" stroke="#d9488a" stroke-width="3"/>`}
+ s+=`<path d="M${A}L${c}L${B}" fill="none" stroke="#4a1242" stroke-width="4" stroke-linecap="round"/>`;
+ return`<svg viewBox="${pro?'0 0 220 135':'0 0 220 220'}" width="${size}" aria-hidden="true">${s}</svg>`}
+function dial(d,size=170){ /* d gráður réttsælis frá toppi */
+ const a=pt(80,80,56,90-d);let s=`<circle cx="80" cy="80" r="66" fill="#fff0f7" stroke="#4a1242" stroke-width="3"/>`;
+ for(let i=0;i<360;i+=45){const p=pt(80,80,66,i),q=pt(80,80,57,i);s+=`<path d="M${p}L${q}" stroke="#4a1242" stroke-width="2"/>`}
+ return`<svg viewBox="0 0 160 160" width="${size}" aria-hidden="true">${s}<path d="M80 80V24" stroke="#c9a7ff" stroke-width="5" stroke-dasharray="6 5"/><path d="M80 80L${a}" stroke="#d9488a" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="80" r="7" fill="#4a1242"/></svg>`}
+const U=24;
+function gridSvg(w,h,inner,size){let s='';for(let x=0;x<=w;x++)s+=`<path d="M${x*U} 0V${h*U}" stroke="#f3b6d6"/>`;for(let y=0;y<=h;y++)s+=`<path d="M0 ${y*U}H${w*U}" stroke="#f3b6d6"/>`;
+ return`<svg viewBox="-2 -2 ${w*U+4} ${h*U+4}" width="${size||w*U}" aria-hidden="true">${s}${inner}</svg>`}
+const poly=(p,c,extra='')=>`<polygon points="${p.map(([x,y])=>x*U+','+y*U)}" fill="${c}" stroke="#4a1242" stroke-width="2.5" stroke-linejoin="round" ${extra}/>`;
+const FLAG=[[0,0],[3,1],[1,2],[1,4],[0,4]]; /* ósamhverft form, svo flutningurinn sést */
+const move=(p,dx,dy)=>p.map(([x,y])=>[x+dx,y+dy]);
+const mirrorP=(p,w)=>p.map(([x,y])=>[w-x,y]);
+const turnP=(p,deg)=>{const a=rad(deg);return p.map(([x,y])=>[Math.round(x*Math.cos(a)-y*Math.sin(a)),Math.round(x*Math.sin(a)+y*Math.cos(a))])};
+function fit(p,x,y){const mx=Math.min(...p.map(q=>q[0])),my=Math.min(...p.map(q=>q[1]));return move(p,x-mx,y-my)}
+function transPic(kind){const a=fit(FLAG,1,1);let b,axis='';
+ if(kind==='Hliðrun')b=move(a,7,pick([0,1]));
+ else if(kind==='Speglun'){b=mirrorP(a,12);axis=`<path d="M${6*U} 0V${7*U}" stroke="#5b21d6" stroke-width="3" stroke-dasharray="7 5"/>`}
+ else b=fit(turnP(FLAG,pick([90,180])),7,1);
+ return gridSvg(12,7,axis+poly(a,'#ff9ccb')+poly(b,'#c9a7ff'),310)}
+
+/* ---------- spurningar ---------- */
+const mc=(q,right,wrongs,why,pic='',one)=>({q,pic,why,right,opts:shuffle([right,...wrongs]),one});
+const picks=(q,kind,others,lv,why)=>{const items=shuffle([kind,...shuffle(others).slice(0,3)]).map(k=>({k,h:shape(k,lv,120)}));return{q,why,pic:'',right:items.find(i=>i.k===kind).h,opts:items.map(i=>i.h)}};
+const DESC={ferningur:'Allar fjórar hliðar jafn langar og öll horn 90°',retthyrningur:'Öll horn 90°, tvær langar og tvær stuttar hliðar',samsidungur:'Tvær og tvær hliðar samsíða og ekkert rétt horn',trapisa:'Tvær hliðar samsíða en hinar tvær ósamsíða',jafnhlida:'Allar þrjár hliðar jafn langar',jafnarma:'Nákvæmlega tvær hliðar jafn langar',rett:'Eitt hornið er 90°'};
+function shapeQ(set,lv){const k=pick(set),others=set.filter(x=>x!==k),t=rnd(3);
+ const words=shuffle(others).slice(0,2).map(x=>NAMES[x]);
+ if(t===0)return mc('Hvað heitir þetta form?',NAMES[k],words,DESC[k]+'.',shape(k,lv,210));
+ if(t===1){const o=set.length<4?[...others,pick(QUADS)]:others;return picks(`Hvaða form er ${NAMES[k].toLowerCase()}?`,k,o,lv,DESC[k]+'.')}
+ return mc(`Hvaða lýsing á við: ${NAMES[k].toLowerCase()}?`,DESC[k],shuffle(others).slice(0,2).map(x=>DESC[x]),DESC[k]+'.','',true)}
+function linesQ(lv){const par=Math.random()<.5,r=lv>1?rnd(12)*15:0,t=par?0:(lv>2?9:18);
+ return mc('Eru línurnar samsíða?',par?'Já':'Nei',[par?'Nei':'Já'],par?'Jafnt bil alla leið, þær skerast aldrei.':'Bilið minnkar, svo þær myndu skerast.',`<svg viewBox="0 0 200 200" width="200"><g transform="rotate(${r} 100 100)" stroke="#4a1242" stroke-width="5" stroke-linecap="round"><path d="M35 70H165"/><path d="M35 130H165" transform="rotate(${t} 100 130)"/></g></svg>`)}
+const kindOf=d=>d===90?'Rétt':d<90?'Hvasst':'Gleitt';
+function angleQ(lv){const t=rnd(2),rot=lv>1?rnd(24)*15:0;
+ if(t===0){const d=pick(lv>2?[60,75,90,105,120]:[30,45,60,90,120,135,150]);return mc('Hvernig horn er þetta?',kindOf(d),['Rétt','Hvasst','Gleitt'].filter(x=>x!==kindOf(d)),d===90?'Rétt horn er nákvæmlega 90°.':d<90?'Hvasst horn er minna en 90°.':'Gleitt horn er stærra en 90°.',angleSvg(d,{rot,box:lv===1&&d===90}))}
+ if(t===1){const d=pick(lv>1?[20,35,55,65,75,105,125,145,160]:[30,50,60,120,140]);
+  const svg=angleSvg(d,{pro:true,size:320});return mc('Hvað er hornið stórt? Lestu af gráðuboganum.',d+'°',[180-d+'°',(d<90?d+10:d-10)+'°'],`Hornið er ${d<90?'hvasst, svo talan er minni':'gleitt, svo talan er stærri'} en 90.`,svg)}
+}
+const TR=['Hliðrun','Speglun','Snúningur'],TRW={Hliðrun:'Formið færðist, en snýr eins.',Speglun:'Formið er spegilmynd, eins og í spegli.',Snúningur:'Formið hefur snúist um punkt.'};
+const dirTxt=(dx,dy)=>[dx?`${Math.abs(dx)} til ${dx>0?'hægri':'vinstri'}`:'',dy?`${Math.abs(dy)} ${dy>0?'niður':'upp'}`:''].filter(Boolean).join(' og ');
+function transQ(lv){const k=pick(TR);return mc('Hvaða flutningur er þetta? (Bleika formið varð fjólublátt)',k,TR.filter(x=>x!==k),TRW[k],transPic(k))}
+function slideQ(lv){const dx=(3+rnd(5))*(lv>1&&Math.random()<.5?-1:1),dy=lv>1?pick([-3,-2,2,3]):0,x=dx>0?0:8,y=dy<0?3:0,a=fit(FLAG,x,y),b=move(a,dx,dy);
+ if(lv>2||Math.random()<.4){const s=[[0,0],[2,0],[2,1],[1,1],[1,2],[0,2]].map(([i,j])=>[i+x,j+y]);const src=[[0,0],[1,0],[0,1]].map(([i,j])=>(i+x)+','+(j+y));
+  return{type:'cells',q:`Hliðraðu bleiku reitunum ${dirTxt(dx,dy)}. Ýttu á reitina.`,w:12,h:7,given:src,answer:src.map(c=>{const[i,j]=c.split(',').map(Number);return(i+dx)+','+(j+dy)}),why:'Hver einasti reitur færist jafn langt í sömu átt.'}}
+ const wrong=[dirTxt(dx+(dx>0?1:-1),dy),dirTxt(-dx,dy)];
+ return mc('Hvernig var bleika forminu hliðrað?',dirTxt(dx,dy),wrong,'Veldu einn punkt og teldu reitina að sama punkti á hinu forminu.',gridSvg(12,7,poly(a,'#ff9ccb')+poly(b,'#c9a7ff'),310))}
+const AXES=[['ferningur','ferningi',4],['retthyrningur','rétthyrningi',2],['samsidungur','samsíðungi',0],['jafnhlida','jafnhliða þríhyrningi',3],['jafnarma','jafnarma þríhyrningi',1]];
+function mirrorQ(lv){
+ if(Math.random()<.3){const[k,n,c]=pick(AXES.slice(0,lv===1?2:5).concat(lv===1?[AXES[4]]:[]));return{...mc(`Hve marga spegilása hefur ${NAMES[k].toLowerCase()}?`,''+c,shuffle([0,1,2,3,4].filter(x=>x!==c)).slice(0,2).map(String),c?`Það má brjóta formið saman á ${c} vegu svo helmingarnir passi.`:'Prófaðu að brjóta blað í þessari lögun. Helmingarnir passa aldrei.',shape(k,1,190,{marks:false})),after:shapeAxes(k)}}
+ const n=lv===1?4:lv===2?6:7,w=8,ax=lv===1?'v':lv===2?pick(['v','h']):pick(['v','h','v','h','d']),ref=([x,y])=>ax==='v'?[w-1-x,y]:ax==='h'?[x,w-1-y]:[w-1-y,w-1-x];
+ const half=([x,y])=>ax==='v'?x<4:ax==='h'?y<4:x+y<7;
+ const set=new Set();let cur=pick(ax==='v'?[[3,3],[3,4]]:ax==='h'?[[3,3],[4,3]]:[[3,3],[2,4]]);
+ while(set.size<n){set.add(cur.join());const all=[...set].map(s=>s.split(',').map(Number)),f=pick(all),d=pick([[1,0],[-1,0],[0,1],[0,-1]]),c=[f[0]+d[0],f[1]+d[1]];if(c[0]>=0&&c[1]>=0&&c[0]<w&&c[1]<w&&half(c))cur=c}
+ return{type:'cells',q:'Speglaðu myndina um fjólubláa spegilásinn. Ýttu á reitina.',w,h:w,axis:ax,given:[...set],answer:[...set].map(s=>ref(s.split(',').map(Number)).join()),why:'Hver reitur á að vera jafn langt frá spegilásnum og fyrirmyndin.'}}
+function watch(sec){let s=`<circle cx="80" cy="80" r="72" fill="#fff" stroke="#4a1242" stroke-width="3"/>`;for(let i=5;i<=60;i+=5){const p=pt(80,80,58,90-i*6);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" text-anchor="middle" fill="#4a1242">${i}</text>`}
+ return`<svg viewBox="0 0 160 160" width="200" aria-hidden="true">${s}<path d="M80 80L${pt(80,80,46,90-sec*6)}" stroke="#d9488a" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="80" r="6" fill="#4a1242"/></svg>`}
+function turnQ(lv){if(Math.random()<.25){const x=pick(lv===1?[15,30,45]:lv===2?[5,10,15,20,30]:[10,20,25,35,40,50,55]);return mc(`Vísirinn byrjaði á 60 og er nú á ${x}. Um hve margar gráður hefur hann snúist?`,x*6+'°',[x+'°',(x*6+30)+'°'],`5 sekúndur eru 30°, svo ${x} sekúndur eru ${x*6}°.`,watch(x))}
+ const t=rnd(lv>1?3:2);
+ if(t===0){const d=pick(lv===1?[90,180,270]:lv===2?[45,90,135,180,270]:[45,135,225,270,315]);return mc('Vísirinn byrjaði efst og sneri réttsælis. Um hve margar gráður?',d+'°',shuffle([45,90,135,180,225,270,315].filter(x=>x!==d)).slice(0,2).map(x=>x+'°'),'Heill hringur er 360°. Fjórðungur er 90° og hálfur fjórðungur 45°.',dial(d))}
+ if(t===1){const F=[['heilan hring',360],['hálfan hring',180],['fjórðung úr hring',90]].concat(lv>1?[['þrjá fjórðu úr hring',270],['áttunda hluta úr hring',45]]:[]);const[n,d]=pick(F);return mc(`Hve margar gráður eru í ${n==='heilan hring'?'heilum hring':n==='hálfan hring'?'hálfum hring':n==='fjórðung úr hring'?'fjórðungi úr hring':n==='þrjá fjórðu úr hring'?'þremur fjórðu úr hring':'áttunda hluta úr hring'}?`,d+'°',shuffle([45,90,180,270,360].filter(x=>x!==d)).slice(0,2).map(x=>x+'°'),'Heill hringur er 360°.')}
+ const d=pick(lv===2?[90,180]:[90,180,270]),draw=deg=>gridSvg(5,5,poly(fit(turnP(FLAG,deg),.5,.5),'#ff9ccb'),110);
+ return{...mc(`Hvaða mynd sýnir formið eftir ${d}° snúning réttsælis?`,draw(d),[0,90,180,270].filter(x=>x!==d&&x).map(draw).concat(draw(0)).slice(0,3),'Snúðu bókinni eða tækinu í huganum, réttsælis eins og klukkuvísir.'),pic:'<div>Byrjunarstaða:</div>'+draw(0)}}
+
+const GEN={ferh:lv=>Math.random()<.18?linesQ(lv):shapeQ(QUADS,lv),thri:lv=>shapeQ(TRIS,lv),horn:angleQ,sams:samsQ,summa:sumQ,flut:lv=>Math.random()<.5?transQ(lv):slideQ(lv),speg:mirrorQ,snun:turnQ};
+
+/* ---------- ein umferð af spurningum; rangar koma aftur ---------- */
+function round(box,list,done){
+ let queue=list.slice(),total=list.length,got=0,first=0;
+ (function next(){
+  if(!queue.length)return done(first,total);
+  const it=queue[0],Q=it.make();box.innerHTML=`<div class="bar"><i style="width:${got/total*100}%"></i></div><h2>${Q.q}</h2><div class="pic">${Q.pic||''}</div><div class="area"></div><div class="msg" aria-live="polite"></div><div class="row go"></div>`;
+  const msg=$('.msg',box),go=$('.go',box);
+  function answer(ok){if(Q.after)$('.pic',box).innerHTML=Q.after;queue.shift();
+   if(ok){got++;if(!it.missed){first++;P.weak[it.c]=Math.max(0,(P.weak[it.c]||0)-1)}give(1);got===total?party():yay()}
+   else{it.missed=true;P.weak[it.c]=Math.min(9,(P.weak[it.c]||0)+1);save();nope();queue.splice(Math.min(3,queue.length),0,it)}
+   msg.className='msg '+(ok?'ok':'no');msg.textContent=(ok?'✨ Rétt! ':'🌷 Góð tilraun! Þessi kemur aftur. ')+Q.why;go.innerHTML='';const b=btn('Næsta ➡️',next,'main');go.append(b);b.scrollIntoView({block:'nearest'})}
+  if(Q.type==='cells'){const sel=new Set(),svg=el('<svg class="board" viewBox="-2 -2 '+(Q.w*U+4)+' '+(Q.h*U+4)+'"></svg>');let over=false;
+   const draw=()=>{let s='';for(let x=0;x<Q.w;x++)for(let y=0;y<Q.h;y++){const k=x+','+y,g=Q.given.includes(k),on=sel.has(k),miss=over&&Q.answer.includes(k)&&!on;s+=`<rect data-k="${k}" x="${x*U}" y="${y*U}" width="${U}" height="${U}" fill="${g?'#ff94c2':miss?'#8fe3b0':on?(over&&!Q.answer.includes(k)?'#ff8a8a':'#a474ff'):'#fff'}" stroke="#f3b6d6"/>`}
+    const M=Q.w*U;if(Q.axis)s+=`<path d="${Q.axis==='v'?`M${M/2} 0V${M}`:Q.axis==='h'?`M0 ${M/2}H${M}`:`M${M} 0L0 ${M}`}" stroke="#5b21d6" stroke-width="4" pointer-events="none"/>`;svg.innerHTML=s};
+   svg.onclick=e=>{const k=e.target.dataset.k;if(!k||over||Q.given.includes(k))return;sel.has(k)?sel.delete(k):sel.add(k);draw()};
+   draw();$('.area',box).append(svg);go.append(btn('✅ Staðfesta',()=>{if(!sel.size)return;over=true;draw();answer(sel.size===Q.answer.length&&Q.answer.every(k=>sel.has(k)))},'main'))}
+  else{const wrap=el(`<div class="opts${Q.one?' one':''}"></div>`);let over=false,sel=-1;
+   const ok_=btn('✅ Staðfesta',()=>{if(over||sel<0)return;over=true;const ok=Q.opts[sel]===Q.right;[...wrap.children].forEach((x,i)=>x.className=Q.opts[i]===Q.right?'right':i===sel?'wrong':'');answer(ok)},'main');ok_.disabled=true;
+   Q.opts.forEach((o,i)=>{const b=btn(o,()=>{if(over)return;sel=i;[...wrap.children].forEach(x=>x.classList.toggle('sel',x===b));ok_.disabled=false});wrap.append(b)});go.append(ok_);$('.area',box).append(wrap)}
+ })();
+}
+/* ---------- samsettar myndir ---------- */
+const POLYS=[[[1,5],[4,2],[7,2],[10,5]],[[2,7],[2,4],[5,1],[9,3],[8,7]],[[1,4],[3,2],[8,2],[10,4],[8,6],[3,6]],[[1,1],[5,4],[9,1],[5,7]],[[1,2],[4,3],[7,1],[10,3],[8,7],[5,5],[2,6]],[[1,1],[5,1],[5,3],[10,2],[7,7],[1,5]]];
+const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const crosses=(a,b,c,d)=>cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0;
+function diagOk(P,D,i,j){const n=P.length,a=P[i],b=P[j];
+ if(i===j||(i+1)%n===j||(j+1)%n===i||D.some(([x,y])=>(x===i&&y===j)||(x===j&&y===i)))return false;
+ if(P.some((p,k)=>k!==i&&k!==j&&cr(a,b,p)===0&&p[0]>=Math.min(a[0],b[0])&&p[0]<=Math.max(a[0],b[0])&&p[1]>=Math.min(a[1],b[1])&&p[1]<=Math.max(a[1],b[1])))return false;
+ if(P.some((p,k)=>crosses(a,b,p,P[(k+1)%n]))||D.some(([x,y])=>crosses(a,b,P[x],P[y])))return false;
+ const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let inside=false;
+ P.forEach((p,k)=>{const q=P[(k+1)%n];if((p[1]>m[1])!==(q[1]>m[1])&&m[0]<(q[0]-p[0])*(m[1]-p[1])/(q[1]-p[1])+p[0])inside=!inside});return inside}
+const line3=(P,p)=>P.some((a,i)=>P.some((b,j)=>j>i&&cr(a,b,p)===0));
+const allOk=P=>{const D=[];for(let i=0;i<P.length;i++)for(let j=i+2;j<P.length;j++)if(diagOk(P,D,i,j))D.push([i,j]);return D.length===P.length-3};
+/* handahófskennt form: punktar raðaðir hringinn um miðju */
+function randPoly(n){for(let t=0;t<900;t++){const P=[];let ok=true;
+  for(let i=0;i<n;i++){const a=(i+.5+(Math.random()-.5)*.5)*2*Math.PI/n,r=.6+Math.random()*.4,p=[Math.round(5.5+Math.cos(a)*4.7*r),Math.round(4+Math.sin(a)*3.4*r)];
+   if(P.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.9)||line3(P,p)){ok=false;break}P.push(p)}
+  if(ok&&!P.some((a,i)=>P.some((c,k)=>crosses(a,P[(i+1)%n],c,P[(k+1)%n])))&&allOk(P))return P}
+ return POLYS[rnd(POLYS.length)]}
+const SIZES=[4,4,5,5,6,6,7,7,8];
+function splitGame(z){let si=0,D=[],sel=-1,done=false,Pg,down=-1;const W=36;
+ z.innerHTML='<h2>✂️ Skiptu í þríhyrninga</h2><div>Ýttu á einn punkt og svo á <b>grænan</b> punkt (eða dragðu á milli). Punktar hlið við hlið eru þegar tengdir.</div><svg class="board" viewBox="0 0 396 290" style="touch-action:none" role="img" aria-label="Form til að skipta"></svg><div class="msg" aria-live="polite"></div><div class="row"></div>';
+ const svg=$('svg',z),XY=p=>[p[0]*W,p[1]*W],msg=t=>$('.msg',z).textContent=t,need=()=>Pg.length-3-D.length;
+ const todo=()=>`${Pg.length} hliðar. ${need()===1?'Eitt strik':need()+' strik'} eftir.`;
+ const draw=()=>{const P=Pg;let s='';for(let x=0;x<=11;x++)s+=`<path d="M${x*W} 0V290" stroke="#f8d3e8"/>`;for(let y=0;y<=8;y++)s+=`<path d="M0 ${y*W}H396" stroke="#f8d3e8"/>`;
+  s+=`<polygon points="${P.map(XY).join(' ')}" fill="${done?'#c9a7ff':'#ffd0e8'}" fill-opacity=".8" stroke="#4a1242" stroke-width="3"/>`;
+  D.forEach(([i,j])=>s+=`<path d="M${XY(P[i])}L${XY(P[j])}" stroke="#d9488a" stroke-width="5"/>`);
+  if(sel>=0)P.forEach((p,i)=>{if(diagOk(P,D,sel,i))s+=`<path d="M${XY(P[sel])}L${XY(p)}" stroke="#1fae6a" stroke-width="3" stroke-dasharray="8 7"/>`});
+  P.forEach((p,i)=>{const[x,y]=XY(p),g=sel>=0&&diagOk(P,D,sel,i);s+=`<circle data-i="${i}" cx="${x}" cy="${y}" r="${g?19:16}" fill="${i===sel?'#ff94c2':g?'#4fdc97':'#ffd35c'}" stroke="#4a1242" stroke-width="3"/>`});svg.innerHTML=s};
+ const next=()=>{$('.msg',z).className='msg';const nxb=[...$('.row',z).children].pop();nxb&&(nxb.className='');const n=SIZES[si%SIZES.length];Pg=si===0?POLYS[rnd(2)]:randPoly(n);D=[];sel=-1;done=false;msg(todo());draw()};
+ const connect2=(i,j)=>{if(diagOk(Pg,D,i,j)){D.push([i,j]);sel=-1;beep([600,800]);msg(need()?'Flott! '+todo():'Nú eru strikin komin. Ýttu á ✅ Staðfesta.')}
+   else{const n=Pg.length;nope();msg((i+1)%n===j||(j+1)%n===i?'Þessir eru nágrannar og þegar tengdir. Prófaðu grænan punkt!':'Þetta strik gengur ekki. Veldu grænan punkt.');sel=i}draw()};
+ const at=e=>{const k=document.elementFromPoint(e.clientX,e.clientY)?.dataset?.i;return k==null?-1:+k};
+ svg.onpointerdown=e=>{down=-1;if(done)return;const i=at(e);if(i<0)return;e.preventDefault();
+  if(sel>=0&&sel!==i){if(diagOk(Pg,D,sel,i))return connect2(sel,i);const n=Pg.length;if((sel+1)%n===i||(i+1)%n===sel)msg('Þessir voru nágrannar. Veldu nú grænan punkt!')}
+  down=i;sel=i;if(!Pg.some((_,j)=>diagOk(Pg,D,i,j)))msg('Ekki er hægt að draga strik frá þessum punkti. Prófaðu annan!');draw()};
+ svg.onpointerup=e=>{const j=at(e);if(down>=0&&j>=0&&j!==down&&!done)connect2(down,j);down=-1};
+ const nx=btn('Næsta form ➡️',()=>{si++;next()});
+ $('.row',z).append(btn('✅ Staðfesta',()=>{if(done)return;if(need())return verdict(z,false,`Ekki alveg. Ekki eru allir bútarnir þríhyrningar enn: ${need()===1?'eitt strik':need()+' strik'} vantar.`);done=true;sel=-1;give(3);party();draw();verdict(z,true,`🎉 Rétt! ${Pg.length} hliðar gefa ${Pg.length-2} þríhyrninga. +3 💖`);nx.className='main'},'main'),btn('↺ Byrja aftur',()=>{D=[];sel=-1;done=false;nx.className='';verdict(z,null,todo());draw()}),nx);next()}
+
+const HYR={5:'Fimmhyrningur',6:'Sexhyrningur',7:'Sjöhyrningur',8:'Átthyrningur'};
+function ngon(n,size=180){const p=Array.from({length:n},(_,i)=>pt(80,80,70,90+i*360/n));return`<svg viewBox="0 0 160 160" width="${size}" aria-hidden="true"><polygon points="${p.join(' ')}" fill="#ffd0e8" stroke="#4a1242" stroke-width="3"/>${p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#d9488a"/>`).join('')}</svg>`}
+const cutPic=(w,h)=>`<svg viewBox="0 0 200 130" width="220" aria-hidden="true"><rect x="${100-w/2}" y="${65-h/2}" width="${w}" height="${h}" fill="#ffd0e8" stroke="#4a1242" stroke-width="3"/><path d="M${100-w/2} ${65-h/2}l${w} ${h}" stroke="#d9488a" stroke-width="3" stroke-dasharray="8 5"/></svg>`;
+function samsQ(lv){const t=rnd(4);
+ if(t===0){const sq=Math.random()<.5;return mc(`Þú skiptir ${sq?'ferningi':'rétthyrningi'} í tvennt frá horni í horn. Hvernig þríhyrninga færðu?`,sq?'Rétthyrnda og jafnarma':'Rétthyrnda, en ekki jafnarma',[sq?'Rétthyrnda, en ekki jafnarma':'Rétthyrnda og jafnarma','Jafnhliða'],sq?'Hornið heldur sér 90°, og tvær hliðar eru jafn langar af því að allar hliðar ferningsins eru það.':'Hornið heldur sér 90°, en hliðarnar við það eru mislangar.',cutPic(sq?100:160,100),true)}
+ if(t===1){const k=Math.random()<.5;return mc(k?'Tveir eins rétthyrndir og jafnarma þríhyrningar eru lagðir saman á lengstu hliðinni. Hvaða form verður til?':'Tveir eins jafnhliða þríhyrningar eru lagðir saman hlið við hlið. Hvaða form verður til?',k?'Ferningur':'Samsíðungur (tígull)',k?['Trapisa','Jafnhliða þríhyrningur']:['Ferningur','Rétthyrningur'],k?'Fjórar jafn langar hliðar og fjögur rétt horn.':'Fjórar jafn langar hliðar sem eru samsíða tvær og tvær, en ekkert rétt horn.','',true)}
+ if(t===2){const n=pick(lv===1?[4,5]:lv===2?[5,6,7]:[8,9,10,12]);return mc(`Í hve fáa þríhyrninga er hægt að skipta ${n}-hyrningi?`,''+(n-2),[''+(n-1),''+n],`Þríhyrningarnir eru alltaf tveimur færri en hliðarnar: ${n} − 2 = ${n-2}.`,ngon(n))}
+ const n=pick([5,6,7,8]);return mc('Hvað heitir þetta form?',HYR[n],shuffle(Object.keys(HYR).filter(k=>+k!==n)).slice(0,2).map(k=>HYR[k]),`Það hefur ${n} hliðar.`,ngon(n))}
+
+/* ---------- hornasumma ---------- */
+function triPic(a,b,la,lb,lc){const h=180/(1/Math.tan(rad(a))+1/Math.tan(rad(b))),H=Math.min(h,200),f=H/h,A=[0,0],B=[180*f,0],C=[H/Math.tan(rad(a)),-H],P=[A,B,C],xs=P.map(p=>p[0]),x0=Math.min(...xs)-20,w=Math.max(...xs)-x0+20,c=[(xs[0]+xs[1]+xs[2])/3,-H/3];
+ const lab=(v,t)=>`<text x="${v[0]+(c[0]-v[0])*.38}" y="${v[1]+(c[1]-v[1])*.38+5}">${t}</text>`;
+ return`<svg viewBox="${x0} ${-H-14} ${w} ${H+28}" width="280" style="max-width:100%;max-height:240px" aria-hidden="true"><polygon points="${P.join(' ')}" fill="#ffd0e8" stroke="#4a1242" stroke-width="3"/><g font-size="13" font-weight="700" fill="#4a1242" text-anchor="middle">${lab(A,la)}${lab(B,lb)}${lab(C,lc)}</g></svg>`}
+function sumQ(lv){const t=rnd(4);
+ if(t===0&&lv>1){const a=pick([30,45,50,60,70]),b=pick([40,50,60,70]),c=180-a-b;return mc(`Hornin eru ${a}°, ${b}° og ${c}°. Hver er summan?`,'180°',['360°','90°'],'Hornasumma þríhyrnings er alltaf 180°.',triPic(a,b,a+'°',b+'°',c+'°'))}
+ const a=lv===1?pick([30,40,50,60]):pick([20,30,35,45,55,75]),b=lv===1?pick([60,90]):lv===2?pick([45,65,75,90]):pick([20,25,30,110,120]),c=180-a-b;
+ const w=[...new Set([c+10,180-a,c>10?c-10:c+20,c+20])].filter(x=>x!==c&&x>0).slice(0,2);
+ return mc('Hvað er þriðja hornið stórt?',c+'°',w.map(x=>x+'°'),`${a} + ${b} = ${a+b}, og 180 − ${a+b} = ${c}.${b===90?' Hornið sem er 90° er rétt horn.':''}`,triPic(a,b,a+'°',b+'°','?'))}
+
+/* ---------- gráðubogi: mæla og giska ---------- */
+function protractor(cx,cy,R){let s=`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}L${cx+R} ${cy+12}H${cx-R}Z" fill="#fff3c9" fill-opacity=".72" stroke="#c99a00" stroke-width="2"/>`;
+ for(let i=0;i<=180;i+=5){const a=pt(cx,cy,R,i),b=pt(cx,cy,R-(i%10?5:10),i);s+=`<path d="M${a}L${b}" stroke="#4a1242"/>`;if(i%10===0){const t=pt(cx,cy,R-19,i),u=pt(cx,cy,R-36,i);s+=`<text x="${t[0]}" y="${t[1]+3}" font-size="9" text-anchor="middle" fill="#4a1242">${i}</text><text x="${u[0]}" y="${u[1]+3}" font-size="8" text-anchor="middle" fill="#d9488a">${180-i}</text>`}}
+ return s+`<circle cx="${cx}" cy="${cy}" r="4" fill="none" stroke="#d9488a" stroke-width="2"/>`}
+function measureGame(z){let d,base,c,turn,drag=null,over;const V=[200,215];
+ z.innerHTML='<h2>📏 Mældu hornið</h2><div>Dragðu gráðubogann svo miðjan lendi á oddinum. Snúðu honum svo 0 liggi á annarri línunni.</div><svg class="board" viewBox="0 0 400 300" role="img" aria-label="Horn og gráðubogi"></svg><label>Snúa gráðuboga<input class="t" type="range" min="-45" max="45" step="1" style="width:100%;accent-color:#a474ff"></label><label>Svarið mitt: <b class="v"></b><input class="a" type="range" min="0" max="180" step="5" style="width:100%;accent-color:#ff94c2"></label><div class="msg" aria-live="polite"></div><div class="row"></div>';
+ const svg=$('svg',z),T=$('.t',z),A=$('.a',z);
+ const draw=()=>{const P=pt(...V,175,base),Q=pt(...V,175,base+d);svg.innerHTML=`<path d="M${P}L${V}L${Q}" fill="none" stroke="#4a1242" stroke-width="4" stroke-linecap="round"/><g class="pr" transform="translate(${c}) rotate(${-turn})" style="cursor:grab">${protractor(0,0,130)}</g>`;$('.v',z).textContent=A.value+'°'};
+ const pos=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+ svg.onpointerdown=e=>{if(!e.target.closest('.pr'))return;const q=pos(e);drag=[c[0]-q[0],c[1]-q[1]];svg.setPointerCapture(e.pointerId)};
+ svg.onpointermove=e=>{if(!drag)return;const q=pos(e);c=[q[0]+drag[0],q[1]+drag[1]];if(Math.hypot(c[0]-V[0],c[1]-V[1])<9)c=[...V];draw()};
+ svg.onpointerup=svg.onpointercancel=()=>{drag=null};
+ T.oninput=()=>{turn=+T.value;draw()};A.oninput=draw;
+ const next=()=>{over=false;d=5*(5+rnd(27));base=lvOf('horn')>1?5*(rnd(9)-4):0;c=[110,285];turn=0;T.value=0;A.value=0;verdict(z,null,'');draw()};
+ $('.row',z).append(btn('✅ Staðfesta',()=>{if(over)return;if(+A.value===d){over=true;give(2);party();verdict(z,true,`🎉 Rétt, ${d}°! +2 💖`)}else{nope();verdict(z,false,+A.value===180-d?'Þú last af hinum talnahringnum. Byrjaðu að telja frá 0!':'Ekki alveg. Athugaðu miðjuna og 0 línuna.')}},'main'),btn('Næsta horn ➡️',next));next()}
+function guessGame(z){let d,rot,over;
+ z.innerHTML='<h2>🔮 Giskaðu á hornið</h2><div>Giskaðu fyrst, svo mælum við!</div><div class="pic p"></div><label>Ágiskun: <b class="v"></b><input type="range" min="0" max="180" step="5" style="width:100%;accent-color:#ff94c2"></label><div class="msg" aria-live="polite"></div><div class="row"></div>';
+ const r=$('input',z),show=()=>$('.v',z).textContent=r.value+'°';r.oninput=show;
+ const next=()=>{over=false;d=5*(4+rnd(29));rot=lvOf('horn')>1?15*rnd(24):0;r.value=90;show();$('.p',z).innerHTML=angleSvg(d,{rot,size:240});verdict(z,null,'')};
+ $('.row',z).append(btn('✅ Staðfesta',()=>{if(over)return;over=true;const diff=Math.abs(+r.value-d);$('.p',z).innerHTML=angleSvg(d,{pro:true,size:340});const n=diff===0?3:diff<=10?2:diff<=20?1:0;if(n){give(n);party()}verdict(z,n>0,`Hornið er ${d}°. Munurinn er ${diff}°.${n?` +${n} 💖`:''}`)},'main'),btn('Næsta ➡️',next));next()}
+
+/* ---------- hvað kann ég? (sömu þrjú stig og á blaðinu úr skólanum) ---------- */
+const SKILLS=[['sams','Skipta formi í þríhyrninga'],['flut','Þekkja og gera hliðrun'],['speg','Finna spegilása og spegla mynd'],['snun','Snúa mynd og segja hve margar gráður'],['horn','Þekkja hvöss, rétt og gleið horn'],['horn','Mæla horn með gráðuboga'],['summa','Finna þriðja hornið í þríhyrningi'],['ferh','Þekkja ferhyrningana'],['thri','Þekkja þríhyrningana']];
+const FEEL=[[3,'😀','Skil mjög vel'],[2,'🙂','Skil ágætlega'],[1,'🤔','Þarf meiri þjálfun']];
+function tasks(){view='tasks';app.innerHTML='';const r=el('<div class="row"></div>');r.append(btn('🏠 Heim',home));
+ app.append(r,el('<div class="card"><h2>🌟 Hvað kann ég?</h2>Merktu við hvernig þér gengur.<br>😀 Skil mjög vel, get útskýrt fyrir öðrum<br>🙂 Skil ágætlega<br>🤔 Þarf meiri þjálfun</div>'));
+ SKILLS.forEach(([c,name],k)=>{const d=el(`<div class="card" style="padding:12px 14px;margin:9px 0"><b>${name}</b><div class="row f"></div></div>`),f=$('.f',d);
+  const paintRow=()=>{f.innerHTML='';FEEL.forEach(([v,e,t])=>{const b=btn(e,()=>{P.list[k]=P.list[k]===v?0:v;save();if(P.list[k]===3)party();paintRow()},P.list[k]===v?'on':'');b.setAttribute('aria-label',t);f.append(b)});f.append(btn('Æfa ➡️',()=>open(c)))};paintRow();app.append(d)});scrollTo(0,0)}
+/* ---------- fleiri spurningar ---------- */
+const nums=(r,w,u='')=>{const s=[...new Set(w)].filter(x=>x!==r&&x>0);let k=1;while(s.length<2){if(r+k!==s[0])s.push(r+k);k++}return shuffle(s).slice(0,2).map(x=>x+u)};
+const nq=(q,r,w,why,pic='',u='')=>mc(q,r+u,nums(r,w,u),why,pic);
+const INK='stroke="#4a1242" stroke-width="3" stroke-linejoin="round"';
+const svgW=(w,h,s,px=240)=>`<svg viewBox="-6 -6 ${w+12} ${h+12}" width="${px}" style="max-width:100%" aria-hidden="true">${s}</svg>`;
+const grid=(W,H)=>{let s='';for(let x=0;x<=W;x++)s+=`<path d="M${x*30} 0V${H*30}" stroke="#f3b6d6"/>`;for(let y=0;y<=H;y++)s+=`<path d="M0 ${y*30}H${W*30}" stroke="#f3b6d6"/>`;return s};
+/* L-laga form: W x H með a x b skorið úr horni */
+function lShape(){const W=3+rnd(4),H=3+rnd(3),a=1+rnd(W-1),b=1+rnd(H-1);const p=[[0,0],[W-a,0],[W-a,b],[W,b],[W,H],[0,H]].map(q=>[q[0]*30,q[1]*30]);
+ return{W,H,a,b,pic:svgW(W*30,H*30,`<polygon points="${p.join(' ')}" fill="#ffd0e8" ${INK}/>`+grid(W,H),W*40)}}
+const names={3:'Þríhyrningur',5:'Fimmhyrningur',6:'Sexhyrningur',7:'Sjöhyrningur',8:'Átthyrningur',9:'Níhyrningur',10:'Tíhyrningur'};
+function fan(n){const xs=Array.from({length:n},(_,i)=>(i+1)*200/(n+1));return svgW(200,140,`<polygon points="100,0 200,140 0,140" fill="#ffd0e8" ${INK}/>`+xs.map(x=>`<path d="M100 0L${x} 140" ${INK}/>`).join(''))}
+function sqGrid(n){let s=`<rect width="150" height="150" fill="#ffd0e8" ${INK}/>`;for(let i=1;i<n;i++)s+=`<path d="M${i*150/n} 0V150M0 ${i*150/n}H150" ${INK}/>`;return svgW(150,150,s,180)}
+function house(W,H,r){const p=[[0,r],[W/2,0],[W,r],[W,r+H],[0,r+H]].map(q=>[q[0]*30,q[1]*30]);return svgW(W*30,(H+r)*30,`<polygon points="${p.join(' ')}" fill="#ffd0e8" ${INK}/><path d="M0 ${r*30}H${W*30}" ${INK} stroke-dasharray="7 5"/>`+grid(W,H+r),W*40)}
+function halfRect(w,h){return svgW(w*30,h*30,`<rect width="${w*30}" height="${h*30}" fill="#fff" ${INK}/><polygon points="0,0 0,${h*30} ${w*30},${h*30}" fill="#c9a7ff" ${INK}/>`+grid(w,h),w*40)}
+function clockPic(h,m){const hand=(a,l,w,c)=>`<path d="M80 80L${pt(80,80,l,a)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;let s=`<circle cx="80" cy="80" r="74" fill="#fff" ${INK}/>`;for(let i=1;i<=12;i++){const p=pt(80,80,60,90-i*30);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="13" text-anchor="middle" fill="#4a1242">${i}</text>`}
+ return svgW(160,160,s+hand(90-h*30,34,7,'#4a1242')+hand(90-m*6,48,4,'#d9488a'),200)}
+
+const WHY={Hliðrun:'Hluturinn færist en snýr eins.',Speglun:'Þetta er spegilmynd.',Snúningur:'Hluturinn snýst um punkt.'};
+const DAILY={Hliðrun:['Lyfta fer upp um þrjár hæðir','Skúffa er dregin beint út','Stóll er færður beint eftir gólfinu','Taflmaður færist tvo reiti beint áfram','Rennihurð er dregin til hliðar','Poki rennur beint eftir færibandi','Gluggatjald er dregið beint niður','Bók er ýtt beint eftir borðinu'],
+ Speglun:['Fjall sést á hvolfi í kyrru vatni','Þú sérð þig í baðherbergisspeglinum','Vinstri hanskinn miðað við þann hægri','Hægri og vinstri vængur á fiðrildi','Málningarklessa á blaði sem er brotið saman','Vinstri skórinn miðað við þann hægri'],
+ Snúningur:['Vísarnir á klukku hreyfast','Parísarhjól fer í hring','Lykli er snúið í skrá','Vindmylluspaðar snúast','Hurð opnast á hjörum','Skopparakringla þýtur í hringi','Skrúfað er lok af krukku','Stýri á bíl er snúið']};
+const daily=()=>{const k=pick(Object.keys(DAILY)),d=pick(DAILY[k]);return mc(`„${d}.“ Hvaða flutningur er þetta?`,k,Object.keys(DAILY).filter(x=>x!==k),WHY[k],'',false)};
+const DIRS=['norður','austur','suður','vestur'];
+const facts=list=>()=>{const[q,r,w,why]=pick(list);return mc(q,r,w,why,'',true)};
+
+const EXTRA={
+ sams:[
+  ()=>{const s=lShape(),r=s.W*s.H-s.a*s.b;return nq('Hve margir reitir eru inni í forminu?',r,[r+1,s.W*s.H,r-2],`Skiptu forminu í tvo rétthyrndu búta og leggðu saman: ${r} reitir.`,s.pic)},
+  ()=>{const s=lShape(),r=2*(s.W+s.H);return nq('Hvað er ummálið? Teldu hliðar reitanna allan hringinn.',r,[r-2,r+2,s.W*s.H-s.a*s.b],`Ummál er leiðin allan hringinn: ${r}.`,s.pic)},
+  ()=>{const w=pick([4,6]),h=2+rnd(3),r=w*h+w*w/4;return nq('Hve margir reitir eru í húsinu? (Tveir hálfir reitir verða einn heill.)',r,[r+2,w*h,r-1],`Veggirnir eru ${w*h} reitir og þakið ${w*w/4}. Samtals ${r}.`,house(w,h,w/2))},
+  ()=>{const w=2+rnd(5),h=2*(1+rnd(2)),r=w*h/2;return nq('Hve margir reitir eru í fjólubláa þríhyrningnum?',r,[w*h,r+1,r-1],`Allur rétthyrningurinn er ${w*h} reitir og þríhyrningurinn er helmingurinn.`,halfRect(w,h))},
+  lv=>{const n=1+rnd(lv>1?4:2),r=(n+1)*(n+2)/2;return nq('🕵️ Hve marga þríhyrninga finnur þú? Teldu líka þá stóru!',r,[n+1,r-1,r+2],`Litlir og stórir samtals: ${r}.`,fan(n))},
+  lv=>{const n=lv>2?pick([3,4]):lv>1?3:2,r={2:5,3:14,4:30}[n];return nq('🕵️ Hve marga ferninga finnur þú? Teldu líka þá stóru!',r,[n*n,r+1,r-1],`Litlir og stórir ferningar samtals: ${r}.`,sqGrid(n))},
+  ()=>{const n=+pick(Object.keys(names));return nq(`Hve margar hliðar hefur ${names[n].toLowerCase()}?`,n,[n-1,n+1,n+2],`${names[n]} hefur ${n} hliðar og ${n} horn.`)},
+  ()=>{const n=+pick(Object.keys(names));return mc('Hvað heitir þetta form?',names[n],shuffle(Object.values(names).filter(x=>x!==names[n])).slice(0,2),`Teldu hliðarnar: ${n}.`,ngon(n))},
+  ()=>{const n=4+rnd(6);return nq(`Þú dregur strik frá EINU horni til að skipta ${n}-hyrningi í þríhyrninga. Hve mörg strik þarftu?`,n-3,[n-2,n-1,n],`Ekki er strikað í hornið sjálft eða til nágrannanna tveggja: ${n} − 3 = ${n-3}.`,ngon(n))},
+  facts([['Tvær eins trapisur eru lagðar saman og annarri snúið á hvolf. Hvaða form getur orðið til?','Samsíðungur',['Þríhyrningur','Fimmhyrningur'],'Skáhliðarnar mætast og langa hliðin bætist við þá stuttu.'],
+   ['Sex eins jafnhliða þríhyrningar mætast í einum punkti. Hvaða form verður til?','Sexhyrningur',['Ferningur','Átthyrningur'],'Hver þríhyrningur leggur til eina hlið utan á: 6 hliðar.'],
+   ['Fjórir eins ferningar eru lagðir saman, tveir og tveir. Hvaða form verður til?','Ferningur',['Trapisa','Samsíðungur'],'Stóri ferningurinn er 2 sinnum 2.'],
+   ['Ferningur og þríhyrningur ofan á honum. Hve margar hliðar fær nýja formið?','5',['7','4'],'Hliðin þar sem þau mætast hverfur inn í formið.'],
+   ['Þú klippir eitt horn af ferningi með beinum skurði, ekki í gegnum hin hornin. Hve margar verða hliðarnar?','5',['3','4'],'Eitt horn hverfur en tvö ný koma í staðinn.'],
+   ['Rétthyrningur er klipptur frá horni í horn báðar leiðir. Hve margir bútar verða til?','4',['2','3'],'Strikin krossast í miðjunni og mynda 4 þríhyrninga.']])],
+ flut:[daily,daily,
+  facts([['Breytist stærð formsins þegar því er hliðrað?','Nei',['Já, það stækkar','Já, það minnkar'],'Hliðrun færir formið bara á nýjan stað.'],
+   ['Við hliðrun færast allir punktar formsins ...','jafn langt í sömu átt',['mislangt','í hring um einn punkt'],'Þess vegna helst formið eins.'],
+   ['Þú hliðrar formi 4 til hægri og svo 3 til vinstri. Hvar endar það?','1 til hægri',['7 til hægri','1 til vinstri'],'4 − 3 = 1.'],
+   ['Þú hliðrar formi 2 upp og svo 5 niður. Hvar endar það?','3 niður',['3 upp','7 niður'],'5 niður og 2 upp gera 3 niður.'],
+   ['Þú speglar mynd og speglar hana svo aftur um sama ás. Hvað gerist?','Hún verður eins og í byrjun',['Hún fer á hvolf','Hún tvöfaldast'],'Seinni speglunin tekur þá fyrri til baka.']])],
+ speg:[
+  ()=>{const n=3+rnd(6);return nq(`Hve marga spegilása hefur reglulegur ${n}-hyrningur? (Allar hliðar jafn langar og öll horn jöfn.)`,n,[n-1,n+1,2*n],`Reglulegt form með ${n} hliðar hefur ${n} spegilása.`,ngon(n))},
+  ()=>{const n=1+rnd(6);return nq(`Punktur er ${n} ${n===1?'reit':'reiti'} frá speglunarásnum. Hve langt er á milli hans og spegilmyndarinnar?`,2*n,[n,2*n+1,n+1],`${n} að ásnum og ${n} hinum megin: ${2*n}.`)},
+  ()=>{const v=Math.random()<.5,r=pick(v?['A','M','T','V','Y','U']:['B','C','D','E','K']);return mc(`Hvaða bókstafur hefur ${v?'lóðréttan':'láréttan'} spegilás?`,r,shuffle(['F','G','R','P','J','L','N','S','Z']).slice(0,2),v?`Vinstri og hægri helmingur á ${r} eru eins.`:`Efri og neðri helmingur á ${r} eru eins.`)},
+  facts([['Hve marga spegilása hefur hringur?','Óendanlega marga',['Einn','Fjóra'],'Hvaða lína sem er í gegnum miðjuna virkar.'],
+   ['Hvaða bókstafur hefur bæði lóðréttan og láréttan spegilás?','H',['A','E'],'H er eins til hliðanna og upp og niður.'],
+   ['Hvað heitir línan sem skiptir mynd í tvo spegilhelminga?','Spegilás',['Ummál','Gráða'],'Ef þú brýtur um ásinn falla helmingarnir saman.'],
+   ['Hvaða þríhyrningur hefur þrjá spegilása?','Jafnhliða',['Jafnarma sem er ekki jafnhliða','Þríhyrningur með mislangar hliðar'],'Einn ás frá hverju horni.']])],
+ snun:[
+  lv=>{const i=rnd(4),d=pick(lv>1?[90,180,270]:[90,180]),cw=lv<2||Math.random()<.5,j=(i+(cw?d:360-d)/90)%4;return mc(`🧭 Þú snýrð í ${DIRS[i]} og snýrð þér ${d}° ${cw?'réttsælis':'rangsælis'}. Í hvaða átt horfir þú?`,DIRS[j],shuffle(DIRS.filter(x=>x!==DIRS[j])).slice(0,2),'Réttsælis: norður, austur, suður, vestur. 90° er ein átt áfram.')},
+  ()=>{const a=pick([90,180,270]);return nq(`Þú hefur snúið þér ${a}°. Hve mikið vantar upp á heilan hring?`,360-a,[180-a,360-a+90,a+90],`360 − ${a} = ${360-a}.`,'','°')}],
+ horn:[
+  lv=>{const d=lv>1?pick([1,45,89,90,91,100,135,179,75,95]):pick([20,40,60,90,110,150,170]);return mc(`Horn er ${d}°. Hvað kallast það?`,kindOf(d),['Rétt','Hvasst','Gleitt'].filter(x=>x!==kindOf(d)),'Minna en 90° er hvasst, 90° er rétt og meira en 90° (en minna en 180°) er gleitt.')},
+  ()=>{const a=5*(3+rnd(30));return nq(`Tvö horn liggja saman á beinni línu. Annað er ${a}°. Hve stórt er hitt?`,180-a,[Math.abs(90-a),190-a,a],`Bein lína er 180°, og 180 − ${a} = ${180-a}.`,svgW(220,110,`<path d="M0 100H220" ${INK}/><path d="M110 100L${pt(110,100,95,a)}" ${INK}/>`),'°')},
+  facts([['Hve mörg rétt horn hefur ferningur?','4',['2','1'],'Öll fjögur hornin eru 90°.'],['Hve mörg rétt horn hefur rétthyrndur þríhyrningur?','1',['2','3'],'Eitt horn er 90°.'],
+   ['Hve mörg rétt horn hefur jafnhliða þríhyrningur?','0',['1','3'],'Öll hornin eru 60°.'],['Hve margar gráður eru tvö rétt horn samtals?','180°',['90°','360°'],'90 + 90 = 180.'],
+   ['Hvaða horn er stærst?','Gleitt horn',['Rétt horn','Hvasst horn'],'Gleitt horn er stærra en 90°.'],['Hornið á blaði í stílabók er oftast ...','rétt horn',['hvasst horn','gleitt horn'],'Blaðsíða er rétthyrnd.']])],
+ summa:[
+  lv=>{const t=10*(2+rnd(11)),r=(180-t)/2;return nq(`Jafnarma þríhyrningur hefur topphornið ${t}°. Hve stórt er hvort hinna hornanna?`,r,[180-t,r+10,r-10],`180 − ${t} = ${180-t}, og helmingurinn af því er ${r}.`,triPic(r,r,'?','?',t+'°'),'°')},
+  ()=>{const a=5*(5+rnd(10));return nq(`Jafnarma þríhyrningur: annað neðra hornið er ${a}°. Hve stórt er topphornið?`,180-2*a,[180-a,a,190-2*a],`Neðri hornin eru jöfn: 180 − ${a} − ${a} = ${180-2*a}.`,triPic(a,a,a+'°',a+'°','?'),'°')},
+  ()=>{const a=5*(3+rnd(12));return nq(`Þríhyrningurinn er rétthyrndur og eitt hinna hornanna er ${a}°. Hve stórt er það þriðja?`,90-a,[180-a,100-a,a],`Tvö hvössu hornin eru samtals 90°. 90 − ${a} = ${90-a}.`,triPic(90,a,'90°',a+'°','?'),'°')},
+  lv=>{const a=10*(5+rnd(6)),b=10*(6+rnd(6)),c=10*(6+rnd(5)),d=360-a-b-c;if(lv<2||d<=0||d>=180)return mc('Hver er hornasumma ferhyrnings?','360°',['180°','270°'],'Ferhyrningur er tveir þríhyrningar: 180 + 180 = 360.',cutPic(150,100));
+   return nq(`🌟 Áskorun! Hornin í fjögurra hliða formi eru samtals 360°. Þrjú eru ${a}°, ${b}° og ${c}°. Hve stórt er það fjórða?`,d,[d+10,d-10,d+20],`360 − ${a+b+c} = ${d}.`,'','°')},
+  facts([['Getur þríhyrningur haft tvö rétt horn?','Nei',['Já'],'90 + 90 = 180, þá er ekkert eftir fyrir þriðja hornið.'],['Getur þríhyrningur haft tvö gleið horn?','Nei',['Já'],'Þau yrðu samtals meira en 180°.'],['Hve stórt er hvert horn í jafnhliða þríhyrningi?','60°',['90°','45°'],'180 : 3 = 60.']])],
+ ferh:[
+  ()=>{const s=2+rnd(11);return nq(`Ferningur hefur hliðina ${s} cm. Hvert er ummálið?`,4*s,[2*s,s*s,4*s+4],`Fjórar jafnar hliðar: 4 · ${s} = ${4*s}.`,'',' cm')},
+  ()=>{const b=2+rnd(6),a=b+1+rnd(6);return nq(`Rétthyrningur er ${a} cm á lengd og ${b} cm á breidd. Hvert er ummálið?`,2*(a+b),[a+b,a*b,2*a+b],`${a} + ${b} + ${a} + ${b} = ${2*(a+b)}.`,cutPic(160,90).replace(/<path[^>]*>/,''),' cm')},
+  facts([['Hve margar hliðar hefur ferhyrningur?','4',['3','5'],'„Fer“ merkir fjórir.'],['Hvaða form hefur fjórar jafn langar hliðar og fjögur rétt horn?','Ferningur',['Trapisa','Samsíðungur'],'Bæði hliðar og horn eru öll eins.'],
+   ['Hvaða form hefur bara tvær hliðar samsíða?','Trapisa',['Ferningur','Samsíðungur'],'Hinar tvær eru ósamsíða.'],['Skákborðsreitur er eins og ...','ferningur',['trapisa','samsíðungur'],'Allar hliðar jafn langar og horn rétt.'],
+   ['Venjuleg hurð er eins og ...','rétthyrningur',['ferningur','trapisa'],'Rétt horn, tvær langar og tvær stuttar hliðar.'],['Hvernig eru línur sem skerast aldrei og hafa alltaf sama bil á milli sín?','Samsíða',['Hornréttar','Í kross'],'Eins og teinar á lest.'],
+   ['Rétthyrningur er 5 cm og 3 cm. Hvað er hliðin á móti 5 cm hliðinni löng?','5 cm',['3 cm','8 cm'],'Mótlægar hliðar eru jafn langar.']])],
+ thri:[
+  ()=>{const s=2+rnd(12);return nq(`Jafnhliða þríhyrningur hefur hliðina ${s} cm. Hvert er ummálið?`,3*s,[2*s,4*s,3*s+3],`3 · ${s} = ${3*s}.`,'',' cm')},
+  ()=>{const a=4+rnd(6),b=2+rnd(a-1>2?a-1:2);const c=b===a?a-1:b;return nq(`Jafnarma þríhyrningur: tvær hliðar eru ${a} cm og sú þriðja ${c} cm. Hvert er ummálið?`,2*a+c,[a+c,3*a,2*a+c+2],`${a} + ${a} + ${c} = ${2*a+c}.`,'',' cm')},
+  ()=>{const a=4+rnd(6),k=rnd(3),s=k===0?[a,a,a]:k===1?[a,a,a+pick([-2,2,3])]:[a,a+1,a+2],r=['Jafnhliða','Jafnarma','Allar hliðar mislangar'];return mc(`Hliðarnar eru ${shuffle(s).join(' cm, ')} cm. Hvernig þríhyrningur er þetta?`,r[k],r.filter((_,i)=>i!==k),['Allar þrjár eru jafn langar.','Nákvæmlega tvær eru jafn langar.','Engar tvær eru jafn langar.'][k],'',true)},
+  facts([['Hve mörg horn hefur þríhyrningur?','3',['4','2'],'„Þrí“ merkir þrír.'],['Í jafnarma þríhyrningi eru tvær hliðar jafn langar. Hvað fleira er jafnt?','Tvö horn',['Öll þrjú hornin','Ekkert'],'Hornin á móti jöfnu hliðunum eru jöfn.'],['Hvernig þríhyrningur hefur eitt 90° horn?','Rétthyrndur',['Jafnhliða','Enginn'],'90° er rétt horn.']])]
+};
+/* velur spurningu sem hefur ekki komið nýlega */
+const RECENT={};
+Object.keys(EXTRA).forEach(c=>{const base=GEN[c];GEN[c]=lv=>{const recent=RECENT[c]=RECENT[c]||[];let q,k;for(let i=0;i<40;i++){q=Math.random()<.3?base(lv):pick(EXTRA[c])(lv);k=q.q+'|'+q.right+'|'+(q.pic||'').length+'|'+(q.answer||'');if(!recent.includes(k))break}recent.push(k);if(recent.length>24)recent.shift();return q}});
+/* ---------- kaflar ---------- */
+const def=(pic,title,items,tip)=>`<div class="card def">${pic}<div><h3>${title}</h3><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>${tip?`<div class="tip">${tip}</div>`:''}</div></div>`;
+const sdef=(k,items,tip)=>def(shape(k,1,170),NAMES[k],items,tip);
+const card=h=>`<div class="card">${h}</div>`;
+const MARKS='<div class="tip">〰️ Bleik strik = jafn langar hliðar · fjólubláar örvar = samsíða · lítill kassi = rétt horn (90°)</div>';
+const CHAPTERS={
+ sams:{ico:'✂️',n:'Samsettar myndir',sub:'Bls. 104–105',games:['split'],
+  learn:()=>card('<h2>Form úr þríhyrningum</h2>Öllum formum með beinar hliðar má skipta í þríhyrninga með því að draga strik <b>á milli horna</b>.<div class="pic">'+cutPic(100,100)+'</div>Ferningur verður tveir þríhyrningar.')
+   +card('<h3>Feluleikurinn: hvað eru þeir margir?</h3><div class="pic">'+ngon(5,150)+'</div>Prófaðu í leiknum ✂️ og teldu: 4 hliðar, 5 hliðar, 6 hliðar... Sérðu regluna?<div class="tip">💡 Þríhyrningarnir eru alltaf <b>tveimur færri</b> en hliðarnar.</div>')
+   +card('<h3>Nöfnin</h3>5 hliðar: fimmhyrningur · 6: sexhyrningur · 7: sjöhyrningur · 8: átthyrningur')},
+ summa:{ico:'➕',n:'Hornasumma',sub:'Bls. 117–118',games:['measure'],
+  learn:()=>card('<h2>Alltaf 180°!</h2>Hornin þrjú í þríhyrningi eru samtals <b>180°</b>, sama hvernig hann er.<div class="tip">Ef tvö horn eru 60° og 70°: 60 + 70 = 130 og 180 − 130 = <b>50°</b>.</div>')
+   +card('<h3>Prófaðu sjálf</h3><div class="pic p"></div><label>Horn A<input class="a" type="range" min="20" max="110" step="5" value="60" style="width:100%;accent-color:#ff94c2"></label><label>Horn B<input class="b" type="range" min="20" max="60" step="5" value="50" style="width:100%;accent-color:#a474ff"></label><div class="msg"></div>'),
+  after:box=>{const A=$('.a',box),B=$('.b',box),f=()=>{const a=+A.value,b=+B.value,c=180-a-b;$('.p',box).innerHTML=triPic(a,b,a+'°',b+'°',c+'°');$('.msg',box).textContent=`${a} + ${b} + ${c} = 180`};A.oninput=B.oninput=f;f()}},
+ ferh:{ico:'🟪',n:'Ferhyrningar',sub:'Upprifjun · bls. 96–99',games:['build4','hunt','riddle'],
+  learn:()=>card('<h2>Form með 4 hliðum</h2>Öll form með fjórar hliðar og fjögur horn heita <b>ferhyrningar</b>. Sum þeirra hafa sérstök nöfn.'+MARKS)
+   +sdef('ferningur',['Öll horn eru 90°','Allar hliðar jafn langar'],'🍫 Eins og súkkulaðimoli')
+   +sdef('retthyrningur',['Öll horn eru 90°','Tvær langar og tvær stuttar hliðar'],'🚪 Eins og hurð')
+   +sdef('samsidungur',['Tvær og tvær hliðar samsíða','Ekkert rétt horn, hann hallar'],'👉 Eins og kassi sem einhver ýtti á')
+   +sdef('trapisa',['Tvær hliðar samsíða','Hinar tvær eru ósamsíða'],'👛 Eins og taska')
+   +card('<h3>Samsíða línur</h3><svg viewBox="0 0 200 50" width="220"><path d="M10 14H190M10 36H190" stroke="#4a1242" stroke-width="5"/></svg><br>Línur sem skerast aldrei, eins og lestarteinar 🚂')},
+ thri:{ico:'🔺',n:'Þríhyrningar',sub:'Upprifjun · bls. 100–101',games:['build3','hunt','riddle'],
+  learn:()=>card('<h2>Form með 3 hliðum</h2>Þríhyrningar með sérstök nöfn eru þrír.'+MARKS)
+   +sdef('jafnhlida',['Allar hliðar jafn langar','Öll horn jafn stór (60°)'],'⚖️ JAFN-HLIÐA: allar hliðar jafnar')
+   +sdef('jafnarma',['Tvær hliðar („armarnir“) jafn langar','Tvö horn jafn stór'],'💪 JAFN-ARMA: tveir eins armar, eins og á þér')
+   +sdef('rett',['Eitt hornið er 90°'],'🍰 Hornið passar í hornið á blaði')},
+ horn:{ico:'📐',n:'Horn og gráður',sub:'Bls. 113–116',games:['measure','guess','angle'],
+  learn:()=>card('<h2>Prófaðu að opna hornið</h2><div class="pic" id="ap"></div><input id="ar" type="range" min="10" max="170" step="5" value="45" style="width:100%;accent-color:#ff94c2" aria-label="Stærð horns"><div class="msg" id="at"></div>')
+   +def(angleSvg(90,{box:true,size:150}),'Rétt horn',['Nákvæmlega 90°'])+def(angleSvg(40,{size:150}),'Hvasst horn',['Minna en 90°'],'🌵 Hvasst stingur!')+def(angleSvg(135,{size:150}),'Gleitt horn',['Stærra en 90°'],'🤗 Gleitt er eins og stórt faðmlag')
+   +card('<h3>Gráðuboginn</h3>Miðjan fer á oddinn og 0 á aðra línuna. Byrjaðu að telja frá 0 og lestu töluna við hina línuna.<div class="pic">'+angleSvg(50,{pro:true,size:320})+'</div>Þetta horn er <b>50°</b>, ekki 130°, því það er hvasst.'),
+  after:box=>{const f=()=>{const d=+$('#ar',box).value;$('#ap',box).innerHTML=angleSvg(d,{box:d===90,size:240});$('#at',box).textContent=`${d}° · ${kindOf(d)} horn`};$('#ar',box).oninput=f;f()}},
+ flut:{ico:'🦋',n:'Flutningar',sub:'Bls. 106–107',games:['slide'],
+  learn:()=>card('<h2>Þrír flutningar</h2>Formið flytur sig, en stærðin og lögunin breytast ekki.')
+   +TR.map(k=>card(`<h3>${k}</h3><div class="pic">${transPic(k)}</div>${TRW[k]}`)).join('')
+   +card('<h3>Hliðrun nánar</h3>Allir punktar færast <b>jafn langt í sömu átt</b>.<div class="tip">Veldu einn punkt og teldu: hve margir reitir til hliðar? Hve margir upp eða niður?</div>')},
+ speg:{ico:'🪞',n:'Speglun',sub:'Bls. 108–109',games:['paint'],
+  learn:()=>card('<h2>Speglun</h2>Allir punktar í spegilmyndinni eru <b>jafn langt frá spegilásnum</b> og á upphaflegu myndinni.<div class="pic">'+gridSvg(10,6,`<path d="M${5*U} 0V${6*U}" stroke="#5b21d6" stroke-width="4"/>`+poly([[1,1],[4,3],[4,5],[2,4]],'#ff9ccb')+poly([[9,1],[6,3],[6,5],[8,4]],'#c9a7ff'),300)+'</div>')
+   +card('<h3>Spegilás</h3>Ef þú getur brotið form saman svo helmingarnir passi, þá er brotið spegilás. Sum form hafa marga!<div class="pic"><svg viewBox="0 0 120 120" width="160"><rect x="20" y="20" width="80" height="80" fill="#ffb3d4" stroke="#4a1242" stroke-width="3"/><path d="M60 5V115M5 60H115M10 10L110 110M110 10L10 110" stroke="#5b21d6" stroke-width="2" stroke-dasharray="6 4"/></svg></div>Ferningur hefur 4 spegilása.')},
+ snun:{ico:'🎡',n:'Snúningur',sub:'Bls. 110–112',games:['mandala'],
+  learn:()=>card('<h2>Snúningur</h2>Allri myndinni er snúið <b>um ákveðinn punkt</b>. Heill hringur er <b>360°</b>.<div class="tip">Réttsælis = sama átt og klukkuvísar ⏰</div>')
+   +card('<h3>Snúðu vísinum</h3><div class="pic" id="dp"></div><div class="row" id="db"></div><div class="msg" id="dt"></div>'),
+  after:box=>{let d=0;const f=()=>{$('#dp',box).innerHTML=dial(d%360);$('#dt',box).textContent=`Þú hefur snúið um ${d}°`};[45,90,180].forEach(n=>$('#db',box).append(btn('+'+n+'°',()=>{d+=n;f()})));$('#db',box).append(btn('↺ Byrja',()=>{d=0;f()}));f()}}
+};
+
+/* ---------- skjáir ---------- */
+let view='home';
+const app=$('#app');
+const gems=c=>[1,2,3].map(i=>(P.lvl[c]||0)>=i?'💎':'<span style="opacity:.22;filter:grayscale(1)">💎</span>').join('');
+const seenList=()=>CH.filter(c=>P.seen[c]||P.lvl[c]);
+function home(){view='home';app.innerHTML='';
+ const last=P.last&&CHAPTERS[P.last];
+ if(last){const c=el(`<div class="card"><h2>Velkomin aftur! 🎀</h2>Síðast varstu í <b>${last.n}</b>.<div class="row"></div></div>`);$('.row',c).append(btn('Halda áfram ➡️',()=>open(P.last),'main'));app.append(c)}
+ else app.append(el(card('<h2>Hæ! Ég heiti Stjarna 🦄</h2>Byrjaðu efst á listanum. Fyrst <b>skoðar</b> þú, svo <b>æfir</b> þú og safnar demöntum.')));
+ app.append(btn('🌟 Hvað kann ég?',tasks,'main'));
+ CH.forEach((c,i)=>{const C=CHAPTERS[c];if(c==='ferh')app.append(el('<h2 style="color:#c2457f;text-shadow:0 2px 0 #fff;margin-top:20px">🔁 Upprifjun</h2>'));app.append(btn(`<span class="ico">${C.ico}</span><span>${i<6?i+1+'. ':''}${C.n}${P.seen[c]||P.lvl[c]?'':'<span class="tag">Nýtt</span>'}<small>${C.sub}</small></span><span class="gems">${gems(c)}</span>`,()=>open(c),'chap'))});
+ const n=seenList().length;
+ const mix=el(card(`<h2>🌈 Blandaðar spurningar</h2>${n?`Úr ${n} ${n===1?'kafla':'köflum'} sem þú hefur skoðað. Það sem var erfitt kemur oftar.`:'Opnast þegar þú hefur skoðað fyrsta kaflann.'}<div class="row"></div>`));
+ const mb=btn('Byrja blöndu',mixed,'main');mb.disabled=!n;$('.row',mix).append(mb);app.append(mix);
+}
+function open(c,tab='learn'){view=c;P.last=c;save();const C=CHAPTERS[c];app.innerHTML='';
+ app.append(el(`<div class="card"><h2>${C.ico} ${C.n} ${gems(c)}</h2><div class="row"></div></div>`));
+ const nav=$('.row',app);nav.append(btn('🏠',home),btn('🔍 Skoða',()=>open(c,'learn'),tab==='learn'?'on':''),btn('✏️ Æfa',()=>open(c,'quiz'),tab==='quiz'?'on':''),btn('🎮 Leikir',()=>open(c,'play'),tab==='play'?'on':''));
+ const box=el('<div></div>');app.append(box);
+ if(tab==='learn'){box.innerHTML=C.learn();C.after&&C.after(box);
+  const r=el('<div class="row"></div>');r.append(btn('✅ Ég er búin að skoða, áfram í æfingar!',()=>{P.seen[c]=1;save();party();open(c,'quiz')},'main'));box.append(r)}
+ else if(tab==='quiz')levels(box,c);
+ else games(box,c);
+ scrollTo(0,0)}
+const LV=['🌸 Stig 1: með hjálp','🦄 Stig 2: snúin og lituð form','👑 Stig 3: meistari, lítil hjálp'];
+function levels(box,c){box.innerHTML=card('<h2>Veldu stig</h2>Fáðu 4 af 6 rétt í fyrstu tilraun til að fá demant og opna næsta stig.<div class="opts one" style="margin-top:12px"></div>');
+ const o=$('.opts',box),have=P.lvl[c]||0;
+ const start=i=>{P.seen[c]=1;save();const z=el('<div class="card"></div>');box.innerHTML='';box.append(z);
+   round(z,Array.from({length:6},()=>({c,make:()=>GEN[c](i+1)})),(first,total)=>{const pass=first>=4;if(pass){P.lvl[c]=Math.max(P.lvl[c]||0,i+1);give(5);party()}
+    z.innerHTML=`<h2>${pass?'👑 Demantur í hús!':'🌷 Vel gert, þú kláraðir!'}</h2><p>${first} af ${total} réttar í fyrstu tilraun.${pass?' +5 💖':' Haltu áfram og reyndu við demantinn.'}</p><div class="row"></div>`;
+    const r=$('.row',z);r.append(btn('🔁 6 nýjar spurningar',()=>start(i),'main'));
+    if(pass&&i<2)r.append(btn('⬆️ Næsta stig',()=>start(i+1),'main'));
+    r.append(btn('Velja stig',()=>open(c,'quiz')),btn('🔍 Skoða aftur',()=>open(c,'learn')),btn('🏠 Heim',home))});scrollTo(0,0)};
+ LV.forEach((n,i)=>{const b=btn((have>i?'💎 ':'')+n,()=>start(i));
+  b.disabled=false;o.append(b)})}
+function mixed(){view='mix';app.innerHTML='';const z=el('<div class="card"></div>'),r=el('<div class="row"></div>');r.append(btn('🏠 Heim',home));app.append(r,z);
+ const pool=[];seenList().forEach(c=>{for(let i=0;i<1+Math.min(3,P.weak[c]||0);i++)pool.push(c)});
+ round(z,Array.from({length:10},()=>{const c=pick(pool),lv=Math.min(3,(P.lvl[c]||0)+1);return{c,make:()=>GEN[c](lv)}}),(first,total)=>{party();z.innerHTML=`<h2>🌈 Búin!</h2><p>${first} af ${total} réttar í fyrstu tilraun.</p><div class="row"></div>`;$('.row',z).append(btn('🔁 10 nýjar spurningar',mixed,'main'),btn('🏠 Heim',home))})}
+/* ---------- spegilásar í reglulegum x-hyrningi ---------- */
+const AXCOL={hh:['#d9488a','horn í horn'],ss:['#5b21d6','miðja hlið í miðja hlið'],hs:['#1fae6a','horn í miðja hlið']};
+const axLine=(x1,y1,x2,y2,t,w=3,dash='7 4')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${AXCOL[t][0]}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+const axKey=types=>`<div style="font-weight:700;font-size:.9em">${types.map(t=>`<span style="display:inline-block;margin:0 8px;color:${AXCOL[t][0]}">▬ ${AXCOL[t][1]}</span>`).join('')}</div>`;
+const axSvg=s=>`<svg viewBox="0 0 240 240" width="280" style="max-width:100%" aria-hidden="true">${s}</svg>`;
+function axesPic(n,show){const P=Array.from({length:n},(_,i)=>pt(120,120,90,90+i*360/n));let s=`<polygon points="${P.join(' ')}" fill="#ffd0e8" stroke="#4a1242" stroke-width="${n>30?1.5:3}" stroke-linejoin="round"/>`;
+ /* slétt n: annar hver ás fer úr horni í horn. oddatala: allir úr horni í hlið */
+ if(show)for(let k=0;k<n;k++){const a=90+k*180/n,t=n%2?'hs':k%2?'ss':'hh';s+=axLine(...pt(120,120,112,a),...pt(120,120,112,a+180),t,n>30?.7:n>12?1.3:3,n>30?'':'7 4')}
+ return axSvg(s)+(show?axKey(n%2?['hs']:['hh','ss']):'')}
+/* form sem eru ekki regluleg */
+function shapeAxes(k){const poly_=p=>`<polygon points="${p}" fill="#ffd0e8" stroke="#4a1242" stroke-width="3" stroke-linejoin="round"/>`;
+ if(k==='ferningur')return axesPic(4,true);if(k==='jafnhlida')return axesPic(3,true);
+ if(k==='retthyrningur')return axSvg(poly_('30,65 210,65 210,175 30,175')+axLine(120,40,120,200,'ss')+axLine(8,120,232,120,'ss'))+axKey(['ss']);
+ if(k==='jafnarma')return axSvg(poly_('120,40 185,200 55,200')+axLine(120,15,120,228,'hs'))+axKey(['hs']);
+ return''}
+{const L=CHAPTERS.speg.learn,A=CHAPTERS.speg.after;
+CHAPTERS.speg.learn=()=>L()+card('<h2>Hve margir spegilásar?</h2>Veldu hve mörg horn formið á að hafa (3 til 100). <b>Giskaðu fyrst</b> og ýttu svo á hnappinn.<div class="row" style="align-items:center"><button class="m" aria-label="Færri horn">➖</button><input class="n" type="number" inputmode="numeric" min="3" max="100" value="5" aria-label="Fjöldi horna" style="width:90px;font:inherit;font-weight:800;text-align:center;border:3px solid #ffd0e8;border-radius:16px;padding:6px"><button class="pl" aria-label="Fleiri horn">➕</button></div><div class="pic ax"></div><div class="msg am"></div><div class="row"><button class="main show">🔍 Sýna spegilása</button></div><div class="tip">Þetta gildir um <b>reglulega</b> marghyrninga, þar sem allar hliðar eru jafn langar og öll horn jafn stór.</div>');
+CHAPTERS.speg.after=box=>{A&&A(box);const I=$('.n',box);let show=false;
+ const f=()=>{const n=Math.round(+I.value);if(!(n>=3&&n<=100)){$('.am',box).textContent='Veldu tölu frá 3 upp í 100.';$('.ax',box).innerHTML='';return}
+  $('.ax',box).innerHTML=axesPic(n,show);$('.am',box).textContent=!show?`${n} horn. Hve margir ásar heldur þú?`:`${n}-hyrningur hefur ${n} spegilása. `+(n%2?'Hver ás fer úr horni í miðja hliðina á móti.':`${n/2} fara úr horni í horn og ${n/2} úr miðri hlið í miðja hlið.`)};
+ I.oninput=()=>{show=false;f()};$('.m',box).onclick=()=>{I.value=Math.max(3,Math.round(+I.value)-1);show=false;f()};$('.pl',box).onclick=()=>{I.value=Math.min(100,Math.round(+I.value)+1);show=false;f()};$('.show',box).onclick=()=>{show=true;f()};f()}}
+{const q=lv=>{const n=lv>2?pick([9,10,12,15,20,25,30,50,100]):lv>1?3+rnd(10):3+rnd(6);const Q=nq(`Hve marga spegilása hefur reglulegur ${n}-hyrningur? (Allar hliðar og öll horn eins.)`,n,[n-1,n+1,2*n],`Reglulegur ${n}-hyrningur hefur jafn marga spegilása og hornin eru: ${n}.`,n<=12?ngon(n):'');return{...Q,after:axesPic(n,true)}};EXTRA.speg[0]=q;EXTRA.speg.push(q)}
+/* ---------- fjölbreyttari spurningar, prófið og margföldun ---------- */
+const SON=KEY.includes('Karfa');
+document.head.append(el(`<style>.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.keys button{font-size:1.5rem;min-height:52px}
+.tabs10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.tabs10 button{padding:8px 0;min-width:0}.tabs10 small{display:block;font-size:.65rem}
+.big{font-size:2.4rem;font-weight:800;text-align:center;margin:8px 0}.dots{display:grid;gap:4px;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%}
+.fg{width:100%;table-layout:fixed;border-spacing:2px;font-size:.68rem;text-align:center}.fg td,.fg th{padding:5px 0;border-radius:6px}
+.abc{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;text-align:center;font-weight:800}.abc svg{max-width:100%;height:auto}</style>`));
+
+/* --- horn og snúningur: fleiri gerðir --- */
+const abc=list=>`<div class="abc">${list.map((h,i)=>`<div>${h}<div>${'ABCDEFGHI'[i]}</div></div>`).join('')}</div>`;
+const angles=ds=>abc(ds.map(d=>angleSvg(d,{rot:rnd(8)*45,size:105})));
+function shotQ(){const gx=[120,200],xs=shuffle([[60,75],[160,185],[285,120]]);
+ const ang=([x,y])=>{const a=Math.atan2(y-25,x-gx[0]),b=Math.atan2(y-25,x-gx[1]);return Math.abs(a-b)};
+ const best=xs.reduce((m,p,i)=>ang(p)>ang(xs[m])?i:m,0);
+ const pic=svgW(320,210,`<rect x="120" y="5" width="80" height="20" fill="none" ${INK}/>`+xs.map(([x,y],i)=>`<path d="M120 25L${x} ${y}L200 25" fill="none" stroke="#d9488a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="13" fill="#ffd35c" ${INK}/><text x="${x}" y="${y+5}" font-size="14" text-anchor="middle" fill="#4a1242">${'ABC'[i]}</text>`).join(''),300);
+ return mc('⚽ Þrír leikmenn skjóta á markið. Hver hefur stærsta skothornið?','ABC'[best],[...'ABC'].filter(x=>x!=='ABC'[best]),'Því gleiðara sem hornið milli strikanna er, því meira pláss er til að hitta.',pic)}
+EXTRA.horn.push(
+ ()=>{const k=pick(['Hvasst','Rétt','Gleitt']),d={Hvasst:[30,45,60],Rétt:[90],Gleitt:[120,135,155]},others=['Hvasst','Rétt','Gleitt'].filter(x=>x!==k);
+  const ds=shuffle([pick(d[k]),pick(d[others[0]]),pick(d[others[1]])]),r='ABC'[ds.findIndex(x=>kindOf(x)===k)];
+  return mc(`Hvert hornanna er ${k.toLowerCase()}?`,r,[...'ABC'].filter(x=>x!==r),`Horn ${r} er ${k.toLowerCase()}.`,angles(ds))},
+ ()=>{const ds=shuffle([pick([25,35]),pick([70,100]),pick([140,160])]),big=Math.random()<.5,v=(big?Math.max:Math.min)(...ds),r='ABC'[ds.indexOf(v)];
+  return mc(`Hvaða horn er ${big?'stærst':'minnst'}?`,r,[...'ABC'].filter(x=>x!==r),`Horn ${r} er ${v}°. Það er opnunin sem skiptir máli, ekki hvernig hornið snýr.`,angles(ds))},
+ ()=>{const d=pick([20,45,90,135,170]),w=shuffle([20,45,90,135,170].filter(x=>Math.abs(x-d)>=40)).slice(0,2);return mc('Um það bil hve stórt er hornið? Giskaðu án gráðuboga!',d+'°',w.map(x=>x+'°'),'Berðu það saman við rétt horn, sem er 90°.',angleSvg(d,{rot:rnd(8)*45}))},
+ ()=>{const[n,c,p]=pick([['rétthyrningi',4,'0,0 160,0 160,100 0,100'],['L-laga forminu (teldu bara hornin sem eru 90°)',5,'0,0 80,0 80,60 160,60 160,120 0,120'],['rétthyrnda þríhyrningnum',1,'0,0 0,110 160,110'],['húsinu (þakhornið efst er rétt horn)',3,'0,70 70,0 140,70 140,150 0,150']]);
+  return nq(`Hve mörg rétt horn eru í ${n}?`,c,[c-1,c+1,c+2],`Það eru ${c}.`,svgW(160,150,`<polygon points="${p}" fill="#ffd0e8" ${INK}/>`,170))},
+ shotQ);
+EXTRA.snun.push(
+ ()=>{const[t,d]=pick([['einn og hálfan hring',540],['tvo heila hringi',720],['einn heilan hring',360],['hálfan hring',180]]);return mc(`🏂 Snjóbrettakappi snýr sér ${t} í stökkinu. Hve margar gráður er það?`,d+'°',shuffle([180,360,540,720].filter(x=>x!==d)).slice(0,2).map(x=>x+'°'),'Einn hringur er 360° og hálfur hringur 180°.')},
+ ()=>{const d=pick([45,90]),k=2+rnd(2);return nq(`🤖 Vélmenni snýr sér ${d}° til hægri, ${k} sinnum í röð. Hve mikið hefur það snúið sér?`,d*k,[d,d*(k+1),d*k+45],`${k} · ${d} = ${d*k}.`,'','°')});
+
+/* aldrei sama gerð spurningar tvisvar í stuttri lotu; klukkuspurningar sjaldan */
+{const hist={};Object.keys(GEN).forEach(c=>{const base=GEN[c];GEN[c]=lv=>{const h=hist[c]=hist[c]||[];let q,sig,clock;
+ for(let i=0;i<60;i++){q=base(lv);sig=q.q.replace(/\d+/g,'#')+'|'+q.type;clock=/[Vv]ísir|[Kk]lukka|sekúnd/.test(q.q);
+  if(!h.slice(-4).some(x=>x.sig===sig)&&!(clock&&h.slice(-7).some(x=>x.clock)))break}
+ h.push({sig,clock});if(h.length>10)h.shift();return q}})}
+
+/* --- taktu prófið --- */
+const BOOK=[['ferningur','Ferningur'],['retthyrningur','Rétthyrningur'],['samsidungur','Samsíðungur'],['trapisa','Trapisa'],['jafnhlida','Jafnhliða þríhyrningur'],['jafnarma','Jafnarma þríhyrningur'],['rett','Rétthyrndur þríhyrningur']];
+function multiQ(){const items=shuffle(['ferningur','retthyrningur','samsidungur','trapisa','jafnhlida','jafnarma','rett']).slice(0,6);if(!items.includes('ferningur'))items[rnd(6)]='ferningur';
+ const P_=[['öll horn 90°',['ferningur','retthyrningur']],['allar hliðar jafn langar',['ferningur','jafnhlida']],['tvær og tvær hliðar samsíða',['ferningur','retthyrningur','samsidungur']],['horn sem er 90°',['ferningur','retthyrningur','rett']]];
+ const[t,set]=pick(P_);return{type:'multi',q:`Hver af formunum hafa ${t}? Veldu öll sem passa.`,items:items.map(k=>shape(k,1,100)),answer:items.map((k,i)=>set.includes(k)?i:-1).filter(i=>i>=0),why:`Rétt form: ${items.map((k,i)=>set.includes(k)?'ABCDEF'[i]:'').filter(Boolean).join(', ')}.`}}
+const nameQ=k=>mc('Hvað heitir þetta form?',NAMES[k],shuffle(BOOK.map(b=>b[0]).filter(x=>x!==k&&QUADS.includes(x)===QUADS.includes(k))).slice(0,2).map(x=>NAMES[x]),DESC[k]+'.',shape(k,2,190,{marks:true}));
+const transK=k=>mc('Hvaða flutningur er þetta? (Bleika formið varð fjólublátt)',k,TR.filter(x=>x!==k),TRW[k],transPic(k));
+const protQ=d=>mc('Hvað er hornið stórt? Lestu af gráðuboganum.',d+'°',[180-d+'°',(d<90?d+10:d-10)+'°'],`Hornið er ${d<90?'hvasst, svo það er minna':'gleitt, svo það er stærra'} en 90°.`,angleSvg(d,{pro:true,size:320}));
+const until=(f,ok)=>{for(let i=0;i<300;i++){const q=f();if(ok(q))return q}return f()};
+function testParts(){
+ if(SON)return[['Formin','ferh',[GEN.ferh(1),GEN.thri(1)]],['Flutningar','flut',[GEN.flut(1),GEN.flut(1)]],['Speglun','speg',[GEN.speg(1),GEN.speg(1)]],['Horn','horn',[GEN.horn(1),GEN.horn(1)]],['Snúningur','snun',[GEN.snun(1)]]];
+ const k=shuffle(BOOK.map(b=>b[0])),t=shuffle(TR);
+ return[['Heiti formanna','ferh',[nameQ(k[0]),nameQ(k[1]),nameQ(k[2])]],
+  ['Eiginleikar formanna','thri',[multiQ(),until(multiQ,q=>q.q.includes('samsíða'))]],
+  ['Flutningar og speglun','flut',[transK(t[0]),transK(t[1]),slideQ(2),until(()=>mirrorQ(2),q=>q.type==='cells')]],
+  ['Horn','horn',[protQ(pick([35,55,65,75])),protQ(pick([105,125,145])),until(()=>pick(EXTRA.horn)(2),q=>q.q.startsWith('Hvert hornanna'))]],
+  ['Snúningur og hornasumma','summa',[turnQ(1),sumQ(2),until(()=>samsQ(2),q=>q.q.startsWith('Í hve fáa'))]]]}
+function takeTest(){view='test';app.innerHTML='';
+ app.append(el(card(`<h2>📝 Taktu prófið</h2>${SON?'9':'15'} spurningar úr öllum kaflanum. Hver kemur bara einu sinni. Þú sérð í lokin hvað þú kannt vel.${P.test?`<p>Besti árangur: <b>${P.test}%</b></p>`:''}<div class="row"></div>`)));
+ $('.row',app).append(btn('🏠 Heim',home),btn('▶️ Byrja prófið',run,'main'));scrollTo(0,0)}
+function run(){const parts=testParts(),all=parts.flatMap((p,i)=>p[2].map(q=>({q,i}))),score=parts.map(()=>0);let n=0;app.innerHTML='';
+ const top=el('<div class="row"></div>'),box=el('<div class="card"></div>');top.append(btn('🏠 Hætta',home));app.append(top,box);
+ (function next(){
+  if(n>=all.length){const got=score.reduce((a,b)=>a+b,0),pct=Math.round(got/all.length*100);P.test=Math.max(P.test||0,pct);give(got);if(pct>=80)party();
+   box.innerHTML=`<h2>${pct>=80?'🏆 Frábært próf!':'🌟 Prófið búið!'}</h2><div class="big">${got} af ${all.length}</div><div class="res"></div>`;
+   parts.forEach(([name,c,qs],i)=>{const ok=score[i]===qs.length,d=el(`<div class="tip"><b>${ok?'✅':'🔁'} ${name}: ${score[i]} af ${qs.length}</b><div class="row"></div></div>`);if(!ok)$('.row',d).append(btn('Æfa '+CHAPTERS[c].n+' ➡️',()=>open(c)));$('.res',box).append(d)});scrollTo(0,0);return}
+  const{q:Q,i}=all[n];box.innerHTML=`<div class="bar"><i style="width:${n/all.length*100}%"></i></div><small>${parts[i][0]} · ${n+1} af ${all.length}</small><h2>${Q.q}</h2><div class="pic">${Q.pic||''}</div><div class="area"></div><div class="msg" aria-live="polite"></div><div class="row go"></div>`;
+  let over=false;const sel=new Set(),go=$('.go',box),ok_=btn('✅ Staðfesta',check,'main');ok_.disabled=true;go.append(ok_);
+  let paint=()=>{};
+  function check(){if(over||!sel.size)return;over=true;let ok;
+   if(Q.type==='multi'||Q.type==='cells')ok=sel.size===Q.answer.length&&Q.answer.every(k=>sel.has(k));else ok=Q.opts[[...sel][0]]===Q.right;
+   paint();if(ok){score[i]++;yay()}else nope();if(Q.after)$('.pic',box).innerHTML=Q.after;
+   const m=$('.msg',box);m.className='msg '+(ok?'ok':'no');m.textContent=(ok?'✨ Rétt! ':'🌷 Ekki alveg. ')+Q.why;go.innerHTML='';const b=btn(n+1<all.length?'Næsta ➡️':'Sjá niðurstöðu 🏁',()=>{n++;next();scrollTo(0,0)},'main');go.append(b);b.scrollIntoView({block:'nearest'})}
+  if(Q.type==='cells'){const svg=el(`<svg class="board" viewBox="-2 -2 ${Q.w*U+4} ${Q.h*U+4}"></svg>`);
+   paint=()=>{let s='';for(let x=0;x<Q.w;x++)for(let y=0;y<Q.h;y++){const k=x+','+y,g=Q.given.includes(k),on=sel.has(k),want=Q.answer.includes(k);s+=`<rect data-k="${k}" x="${x*U}" y="${y*U}" width="${U}" height="${U}" fill="${g?'#ff94c2':over&&want&&!on?'#8fe3b0':on?(over&&!want?'#ff8a8a':'#a474ff'):'#fff'}" stroke="#f3b6d6"/>`}
+    const M=Q.w*U;if(Q.axis)s+=`<path d="${Q.axis==='v'?`M${M/2} 0V${M}`:Q.axis==='h'?`M0 ${M/2}H${M}`:`M${M} 0L0 ${M}`}" stroke="#5b21d6" stroke-width="4" pointer-events="none"/>`;svg.innerHTML=s};
+   svg.onclick=e=>{const k=e.target.dataset.k;if(!k||over||Q.given.includes(k))return;sel.has(k)?sel.delete(k):sel.add(k);ok_.disabled=!sel.size;paint()};paint();$('.area',box).append(svg)}
+  else{const multi=Q.type==='multi',wrap=el(`<div class="opts${Q.one?' one':''}"${multi?' style="grid-template-columns:repeat(3,1fr)"':''}></div>`);
+   (multi?Q.items:Q.opts).forEach((o,k)=>{const b=btn(multi?o+`<b>${'ABCDEF'[k]}</b>`:o,()=>{if(over)return;if(multi){sel.has(k)?sel.delete(k):sel.add(k)}else{sel.clear();sel.add(k)}[...wrap.children].forEach((x,j)=>x.classList.toggle('sel',sel.has(j)));ok_.disabled=!sel.size});if(multi)b.style.padding='6px';wrap.append(b)});
+   paint=()=>[...wrap.children].forEach((x,k)=>{const want=multi?Q.answer.includes(k):Q.opts[k]===Q.right;x.className=sel.has(k)?(want?'right':'wrong'):want?(multi?'miss':'right'):''});$('.area',box).append(wrap)}
+ })();scrollTo(0,0)}
+
+/* --- margföldun og deiling (eins og gamli margföldunarleikurinn) --- */
+const DAY=864e5;
+const M=()=>{const m=P.mult=P.mult||{};m.m=m.m||{};m.d=m.d||{};m.op=m.op||'m';m.sel=m.sel||(SON?[1,2,5,10]:[2,3,4,5]);return m};
+const fk=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
+const keep=f=>f&&f.ok?Math.max(0,100-10*Math.floor((Date.now()-f.t)/DAY)):0;
+const mast=f=>keep(f)>0;
+const one=n=>n%10===1&&n%100!==11;
+const n1=(n,a,b)=>one(n)?a:b;
+const WM=[(a,b)=>`Í hverjum poka ${n1(b,'er','eru')} ${b} epli. Þú átt ${a} poka. Hvað áttu mörg epli samtals?`,
+ (a,b)=>`Í hverri röð ${n1(b,'situr','sitja')} ${b} ${n1(b,'krakki','krakkar')}. Raðirnar eru ${a}. Hvað eru krakkarnir margir?`,
+ (a,b)=>`Einn miði kostar ${b} ${n1(b,'krónu','krónur')}. Hvað kosta ${a} miðar?`,
+ (a,b)=>`Í hverju liði ${n1(b,'er','eru')} ${b} ${n1(b,'leikmaður','leikmenn')}. Liðin eru ${a}. Hvað eru leikmennirnir margir?`];
+const WD=[(p,d)=>`Þú átt ${p} epli og skiptir þeim jafnt á milli ${d} vina. Hvað fær hver vinur mörg epli?`,
+ (p,d)=>`Þú átt ${p} kex og setur ${d} kex í hvern poka. Hve marga poka þarftu?`,
+ (p,d)=>`${p} ${n1(p,'krakka','krökkum')} er skipt í hópa með ${d} í hverjum. Hve margir verða hóparnir?`];
+const TRICK={2:'Að margfalda með 2 er að tvöfalda: 2 · 9 = 9 + 9.',3:'3 · 4 = 4 + 4 + 4.',4:'Tvöfaldaðu tvisvar.',5:'Svarið endar alltaf á 0 eða 5.',6:'5-taflan plús einu sinni í viðbót: 6 · 4 = 20 + 4.',7:'7 · 8 = 56. Mundu: 5, 6, 7, 8!',8:'Tvöfaldaðu þrisvar.',9:'Tölustafirnir í svarinu eru samtals 9: 9 · 7 = 63.',10:'Bættu núlli aftan við töluna.'};
+const COL=['#FF6B6B','#FFB84D','#FFD93D','#6BCB77','#4D96FF','#9B7EDE','#FF8FB8','#4DCCBD','#F76E11','#845EC2'];
+function multHome(){view='mult';const m=M();app.innerHTML='';const top=el('<div class="row"></div>');top.append(btn('🏠 Heim',home));
+ const stars=[m.m,m.d].reduce((s,o)=>s+Object.values(o).filter(mast).length,0);
+ const z=el(card(`<h2>✖️ Margföldun og deiling</h2>⭐ ${stars} stjörnur · 🔥 ${m.streak||0} daga í röð<div class="row op"></div><b>Veldu töflur</b><div class="tabs10"></div><div class="row go"></div><div class="tip h"></div>`));
+ app.append(top,z);const st=m.op==='d'?m.d:m.m;
+ [['m','✖️ Margföldun'],['d','➗ Deiling'],['b','🔀 Blanda']].forEach(([k,t])=>$('.op',z).append(btn(t,()=>{m.op=k;save();multHome()},m.op===k?'on':'')));
+ for(let n=1;n<=10;n++){let c=0;for(let b=1;b<=10;b++)if(mast(st[fk(n,b)]))c++;$('.tabs10',z).append(btn(`${n}<small>${c*10}%</small>`,()=>{m.sel=m.sel.includes(n)?m.sel.filter(x=>x!==n):[...m.sel,n];save();multHome()},m.sel.includes(n)?'on':''))}
+ const a=btn('▶️ Byrja æfingu',practise,'main'),s=btn('⚡ Hraðakeppni',speed);a.disabled=!m.sel.length;$('.go',z).append(a,s);
+ const t=[...m.sel].sort((a,b)=>a-b).find(n=>TRICK[n]);$('.h',z).textContent=t?`💡 ${t}-taflan: ${TRICK[t]}`:'💡 Veldu eina eða tvær töflur í einu.';
+ let g='<table class="fg"><tr><th></th>';for(let c=1;c<=10;c++)g+=`<th>${c}</th>`;g+='</tr>';
+ for(let r=1;r<=10;r++){g+=`<tr><th>${r}</th>`;for(let c=1;c<=10;c++){const f=st[fk(r,c)],k=keep(f);g+=`<td style="background:${k>=70?'#ffc94d':k>0?'#fff3d6':f?'#ffe0d5':'#f1eef5'}">${r*c}</td>`}g+='</tr>'}
+ app.append(el(card(`<b>Öll dæmin: ${m.op==='d'?'deiling':'margföldun'}</b>${g}</table><small>🟨 kanntu · ljósgult: farið að dofna · bleikt: í vinnslu</small>${m.best?`<p>⚡ Besti tími: <b>${(m.best/1000).toFixed(1).replace('.',',')} sek.</b></p>`:''}`)));scrollTo(0,0)}
+function day(){const m=M(),d=Math.floor(Date.now()/DAY);if(m.day!==d){m.streak=m.day===d-1?(m.streak||0)+1:1;m.day=d}}
+function practise(){const m=M(),pool=[];m.sel.forEach(a=>{for(let b=1;b<=10;b++)pool.push([a,b])});day();save();
+ const LEN=10;let n=0,got=0,last='';app.innerHTML='';const top=el('<div class="row"></div>'),z=el('<div class="card"></div>');top.append(btn('✖️ Til baka',multHome));app.append(top,z);
+ (function next(){
+  if(n>=LEN){got===LEN&&party();z.innerHTML=`<h2>${got===LEN?'🏆 Fullkomin æfing!':'🌟 Æfingin búin!'}</h2><div class="big">${got} af ${LEN}</div><div class="row"></div>`;$('.row',z).append(btn('🔁 Aftur',practise,'main'),btn('✖️ Til baka',multHome));return}
+  const op=m.op==='b'?pick(['m','d']):m.op,st=m[op],weak=pool.filter(([a,b])=>keep(st[fk(a,b)])<70);
+  let p;for(let i=0;i<20;i++){p=weak.length&&Math.random()<.75?pick(weak):pick(pool);if(fk(...p)!==last)break}
+  let[a,b]=p;if(Math.random()<.5)[a,b]=[b,a];last=fk(a,b);const pr=a*b,f=st[last]||{s:0},word=Math.random()<.2;
+  const right=op==='d'?b:pr,text=word?(op==='d'?pick(WD)(pr,a):pick(WM)(a,b)):op==='d'?`${pr} : ${a}`:`${a} · ${b}`;
+  const dots=op==='m'&&!word&&!mast(f)&&Math.random()<(SON?.7:.35);
+  let ans='',fix=false,busy=false;
+  z.innerHTML=`<div class="bar"><i style="width:${n/LEN*100}%"></i></div><small>${n+1} af ${LEN}</small><div class="${word?'':'big'}">${word?`<h2>${text}</h2>`:text}</div>${dots?`<div class="dots" style="grid-template-columns:repeat(${b},12px)">${Array.from({length:pr},(_,i)=>`<i style="background:${COL[(i/b)|0]}"></i>`).join('')}</div>`:''}<div class="big a">?</div><div class="msg" aria-live="polite"></div><div class="keys"></div>`;
+  const msg=$('.msg',z),show=()=>$('.a',z).textContent=ans||'?';
+  [1,2,3,4,5,6,7,8,9,'⌫',0,'✅'].forEach(k=>$('.keys',z).append(btn(''+k,()=>{if(busy)return;if(k==='⌫')ans=ans.slice(0,-1);else if(k==='✅')return submit();else if(ans.length<3)ans+=k;show()},k==='✅'?'main':'')));
+  function submit(){if(!ans)return;const ok=+ans===right;
+   if(fix){if(!ok){ans='';show();return nope()}n++;return next()}
+   f.s=ok?f.s+1:0;f.t=Date.now();if(ok&&f.s>=(Math.min(a,b)<=3?2:3))f.ok=1;if(!ok)f.ok=0;st[fk(a,b)]=f;if(ok){got++;give(1)}else save();
+   msg.className='msg '+(ok?'ok':'no');
+   if(ok){busy=true;msg.textContent='✨ Rétt!';yay();setTimeout(()=>{n++;z.isConnected&&next()},900)}
+   else{nope();fix=true;msg.textContent=`Svarið er ${right}. Skrifaðu það til að muna það.`;ans='';show()}}
+ })();scrollTo(0,0)}
+function speed(){const m=M();let n=0,got=0;const t0=Date.now();day();save();app.innerHTML='';const top=el('<div class="row"></div>'),z=el('<div class="card"></div>');top.append(btn('✖️ Til baka',multHome));app.append(top,z);
+ const tabs=m.sel.length?m.sel:[2,5,10];
+ (function next(){
+  if(n>=10){const ms=Date.now()-t0,rec=got===10&&(!m.best||ms<m.best);if(rec){m.best=ms;party()}save();
+   z.innerHTML=`<h2>${rec?'🏆 Nýtt met!':'⚡ Keppninni lokið!'}</h2><div class="big">${got} af 10</div><p style="text-align:center">Tími: ${(ms/1000).toFixed(1).replace('.',',')} sek. Met er aðeins skráð ef öll svör eru rétt.</p><div class="row"></div>`;$('.row',z).append(btn('🔁 Aftur',speed,'main'),btn('✖️ Til baka',multHome));return}
+  const a=pick(tabs),b=1+rnd(10),r=a*b,w=shuffle([...new Set([r+a,r-a,r+b,r-b,r+10,r+1,r+2])].filter(x=>x>0&&x!==r)).slice(0,3);let done=false;
+  z.innerHTML=`<small>${n+1} af 10</small><div class="big">${a} · ${b}</div><div class="opts"></div>`;
+  shuffle([r,...w]).forEach(v=>$('.opts',z).append(btn(''+v,e=>{if(done)return;done=true;const ok=v===r;if(ok){got++;yay()}else nope();[...$('.opts',z).children].forEach(x=>{if(+x.textContent===r)x.className='right';else if(+x.textContent===v)x.className='wrong'});setTimeout(()=>{n++;z.isConnected&&next()},ok?500:1200)})))
+ })();scrollTo(0,0)}
+
+{const h0=home;home=function(){h0();const anchor=[...app.children].find(x=>x.tagName==='BUTTON');
+ const t=btn('📝 Taktu prófið',takeTest,'main'),m=btn('✖️ Margföldun og deiling',multHome,'main');const r=el('<div class="row"></div>');anchor.before(r);r.append(anchor,t,m)}}
+/* ---------- leikir ---------- */
+const GAMES={split:'✂️ Skiptu forminu',measure:'📏 Mældu hornið',guess:'🔮 Giskaðu',build4:'🛠️ Formasmiðja',build3:'🛠️ Formasmiðja',hunt:'🎯 Formaveiði',riddle:'🕵️ Hver er ég?',angle:'📐 Hornameistari',slide:'🚀 Komdu einhyrningnum heim',paint:'🎨 Speglalist',mandala:'❄️ Gluggaskraut'};
+const PLAY={split:splitGame,measure:measureGame,guess:guessGame,build4:b=>build(b,4),build3:b=>build(b,3),hunt,riddle,angle:angleGame,slide:slideGame,paint,mandala};
+function games(box,c){const G=CHAPTERS[c].games,bar=el('<div class="row"></div>'),z=el('<div class="card"></div>');box.append(bar,z);
+ const go=g=>{[...bar.children].forEach((b,i)=>b.className=G[i]===g?'on':'');z.innerHTML='';PLAY[g](z,c)};G.forEach(g=>bar.append(btn(GAMES[g],()=>go(g))));go(G[0])}
+
+function build(z,n){
+ const u=40,H=u*Math.sqrt(3)/2,XY=([i,j])=>n===4?[i*u+40,j*u+40]:[40+i*u+j*u/2,30+j*H];
+ const grid=[];if(n===4){for(let i=0;i<=8;i++)for(let j=0;j<=6;j++)grid.push([i,j])}else for(let j=0;j<=7;j++)for(let i=-3;i<=8;i++){const x=i+j/2;if(x>=0&&x<=8)grid.push([i,j])}
+ const vec=(a,b)=>[b[0]-a[0],b[1]-a[1]],dot=(a,b)=>n===4?a[0]*b[0]+a[1]*b[1]:a[0]*b[0]+a[1]*b[1]+(a[0]*b[1]+a[1]*b[0])/2,cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ function classify(p){const E=p.map((a,i)=>vec(a,p[(i+1)%n]));
+  for(let i=0;i<n;i++)if(cross(E[i],E[(i+1)%n])===0)return{name:'🙈',info:'Þrír punktar eru í beinni línu.'};
+  const L=E.map(e=>dot(e,e)),R=E.filter((e,i)=>dot(e,E[(i+1)%n])===0).length;
+  let k='';
+  if(n===3){const eq=L[0]===L[1]&&L[1]===L[2],iso=L[0]===L[1]||L[1]===L[2]||L[0]===L[2];k=eq?'jafnhlida':R?'rett':iso?'jafnarma':''}
+  else{const side=(a,b,c)=>Math.sign(cross(vec(a,b),vec(a,c))),hit=(a,b,c,d)=>side(a,b,c)*side(a,b,d)<=0&&side(c,d,a)*side(c,d,b)<=0;
+   if(hit(p[0],p[1],p[2],p[3])||hit(p[1],p[2],p[3],p[0]))return{name:'🙈',info:'Hliðarnar krossast.'};
+   const a=cross(E[0],E[2])===0,b=cross(E[1],E[3])===0;k=a&&b?(R===4?(L.every(l=>l===L[0])?'ferningur':'retthyrningur'):'samsidungur'):(a||b)?'trapisa':''}
+  return{k,name:k?NAMES[k]:n===3?'Venjulegur þríhyrningur':'Venjulegur ferhyrningur',info:k?DESC[k]+'.':''}}
+ const goals=n===4?['samsidungur','trapisa','ferningur','retthyrningur']:['jafnarma','rett','jafnhlida'];
+ let pts,gi=0,done,drag=-1;
+ z.innerHTML='<h2>Dragðu gulu punktana ✨</h2><div class="tip m"></div><svg class="board" viewBox="0 0 400 320" role="img" aria-label="Teikniborð"></svg><h2 class="v" style="text-align:center;margin-top:8px"></h2><div class="msg"></div><div class="row"></div>';
+ const svg=$('svg',z);
+ const render=()=>{const p=pts.map(XY);
+  svg.innerHTML=grid.map(g=>{const[x,y]=XY(g);return`<circle cx="${x}" cy="${y}" r="3" fill="#e79ac4"/>`}).join('')+`<polygon points="${p.join(' ')}" fill="#eadcf5" fill-opacity=".8" stroke="#4a1242" stroke-width="3"/>`+p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#ffd35c" stroke="#4a1242" stroke-width="3"/>`).join('');
+  if(!done){$('.v',z).textContent='';verdict(z,null,'')}};
+ const reset=()=>{pts=n===4?[[1,1],[6,2],[5,5],[2,3]]:[[2,1],[5,2],[0,5]];done=false;$('.m',z).textContent='🚀 Verkefni: Búðu til '+{samsidungur:'samsíðung',trapisa:'trapisu',ferningur:'ferning',retthyrningur:'rétthyrning',jafnarma:'jafnarma þríhyrning',rett:'rétthyrndan þríhyrning',jafnhlida:'jafnhliða þríhyrning'}[goals[gi%goals.length]]+'!';render()};
+ const pos=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]},dist=(g,q)=>{const[x,y]=XY(g);return Math.hypot(x-q[0],y-q[1])};
+ svg.onpointerdown=e=>{const q=pos(e),d=pts.map(p=>dist(p,q)),m=Math.min(...d);if(m<40){drag=d.indexOf(m);svg.setPointerCapture(e.pointerId)}};
+ svg.onpointermove=e=>{if(drag<0)return;const q=pos(e);pts[drag]=grid.reduce((a,b)=>dist(b,q)<dist(a,q)?b:a);render()};
+ svg.onpointerup=svg.onpointercancel=()=>{if(drag<0)return;drag=-1;render()};
+ const nx=btn('Næsta verkefni ➡️',()=>{gi++;nx.className='';reset()});
+ $('.row',z).append(btn('✅ Staðfesta',()=>{if(done)return;const r=classify(pts),ok=r.k===goals[gi%goals.length];$('.v',z).textContent=r.name;if(ok){done=true;give(2);party();nx.className='main'}else nope();verdict(z,ok,(ok?'🎉 Rétt! +2 💖 ':'Ekki alveg. ')+r.info+(ok?'':' Færðu punktana og prófaðu aftur.'))},'main'),nx);reset()}
+
+const famOf=c=>c==='ferh'?QUADS:TRIS;
+const lvOf=c=>Math.min(3,(P.lvl[c]||0)+1);
+function hunt(z,c){const set=famOf(c),lv=lvOf(c),k=pick(set),others=set.filter(x=>x!==k),sel=new Set();let over=false;
+ z.innerHTML=`<h2>🎯 Finndu fjögur form: ${NAMES[k]}</h2><div>Veldu formin og ýttu svo á Staðfesta.</div><div class="opts" style="grid-template-columns:repeat(3,1fr)"></div><div class="msg" aria-live="polite"></div><div class="row"></div>`;
+ const items=shuffle(Array.from({length:9},(_,i)=>i<4?k:others[i%others.length]));
+ const ok=btn('✅ Staðfesta',()=>{over=true;const bs=[...$('.opts',z).children];let hit=0,bad=0;bs.forEach((b,i)=>{const is=items[i]===k,on=sel.has(i);b.className=on?(is?'right':'wrong'):is?'miss':'';if(on&&is)hit++;if(on&&!is)bad++});
+  const all=hit===4&&!bad;if(hit)give(hit);all?party():nope();verdict(z,all,all?'🏆 Rétt! Þú fannst þau öll.':`Þú fannst ${hit} af 4${bad?` og valdir ${bad} sem ${bad===1?'passar':'passa'} ekki`:''}. Brotalínan sýnir þau sem vantaði. ${DESC[k]}.`);
+  $('.row',z).innerHTML='';$('.row',z).append(btn('Næsta veiði ➡️',()=>hunt(z,c),'main'))},'main');ok.disabled=true;$('.row',z).append(ok);
+ items.forEach((s,i)=>{const b=btn(shape(s,lv,110),()=>{if(over)return;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel',sel.has(i));ok.disabled=!sel.size});b.style.padding='6px';b.setAttribute('aria-label','Form');$('.opts',z).append(b)})}
+
+const CLUES={ferningur:['Ég hef fjórar hliðar.','Öll hornin mín eru rétt.','Allar hliðarnar mínar eru jafn langar.'],retthyrningur:['Ég hef fjórar hliðar.','Öll hornin mín eru 90°.','Tvær hliðarnar mínar eru lengri en hinar tvær.'],samsidungur:['Ég hef fjórar hliðar.','Hliðarnar mínar eru samsíða tvær og tvær.','Ekkert hornið mitt er 90°.'],trapisa:['Ég hef fjórar hliðar.','Ég á samsíða hliðar, en bara eitt par.'],jafnhlida:['Ég hef þrjú horn.','Það er sama hvaða hlið snýr niður, ég lít alltaf eins út.'],jafnarma:['Ég hef þrjú horn.','Bara tvær hliðarnar mínar eru jafn langar.'],rett:['Ég hef þrjár hliðar.','Eitt hornið mitt passar í hornið á blaði.']};
+/* hver gáta kemur einu sinni, svo klárast leikurinn */
+function riddle(z,c,queue,no=0,first=0){const set=famOf(c);queue=queue||shuffle(set);
+ if(no>=queue.length){party();z.innerHTML=`<h2>🏁 Leikurinn er búinn!</h2><p>Þú leystir ${queue.length} gátur og ${first} þeirra í fyrstu tilraun.</p><div class="row"></div>`;$('.row',z).append(btn('🔁 Spila aftur',()=>riddle(z,c),'main'),btn('🏠 Heim',home));return}
+ const k=queue[no],cl=CLUES[k];let shown=0,over=false,sel=null,tries=0;
+ z.innerHTML=`<h2>🕵️ Hver er ég? (${no+1} af ${queue.length})</h2><div>Færri vísbendingar gefa fleiri hjörtu!</div><div class="cl"></div><div class="row m"></div><div class="row a"></div><div class="msg" aria-live="polite"></div><div class="row g"></div>`;
+ const more=btn('💡 Önnur vísbending',add);function add(){$('.cl',z).append(el(`<div class="tip">${cl[shown++]}</div>`));if(shown>=cl.length)more.hidden=true}$('.m',z).append(more);add();
+ const ok=btn('✅ Staðfesta',()=>{if(over||!sel)return;tries++;const[s,b]=sel;sel=null;ok.disabled=true;b.classList.remove('sel');
+  if(s===k){over=true;const n=cl.length-shown+1;give(n);party();b.className='right';more.hidden=true;verdict(z,true,`🎉 Rétt! Þetta er ${NAMES[k].toLowerCase()}. +${n} 💖`);$('.g',z).innerHTML='';$('.g',z).append(btn(no+1<queue.length?'Næsta gáta ➡️':'Klára leikinn 🏁',()=>riddle(z,c,queue,no+1,first+(tries===1?1:0)),'main'))}
+  else{nope();b.className='wrong';b.disabled=true;if(shown<cl.length)add();verdict(z,false,`Ekki alveg, þetta er ${NAMES[s].toLowerCase()}. Prófaðu aftur 🤔`)}},'main');ok.disabled=true;$('.g',z).append(ok);
+ set.forEach(s=>{const b=btn(shape(s,1,80,{marks:false}),()=>{if(over)return;sel=[s,b];[...$('.a',z).children].forEach(x=>x.classList.toggle('sel',x===b));ok.disabled=false;verdict(z,null,'')});b.setAttribute('aria-label',NAMES[s]);$('.a',z).append(b)})}
+
+function angleGame(z){const lv=lvOf('horn');let cur=10,target,kind,over;
+ z.innerHTML='<h2 class="t"></h2><div class="pic p"></div><input type="range" min="0" max="180" step="5" style="width:100%;accent-color:#ff94c2" aria-label="Stærð horns"><div class="msg" aria-live="polite"></div><div class="row"></div>';
+ const r=$('input',z),draw=()=>{cur=+r.value;$('.p',z).innerHTML=angleSvg(cur,{pro:lv<3,size:340});if(lv===1&&!over)$('.msg',z).textContent=cur+'°'};
+ const next=()=>{over=false;const named=Math.random()<.35;kind=named?pick(['Hvasst','Rétt','Gleitt']):'';target=5*(6+rnd(26));$('.t',z).textContent=named?`Búðu til ${kind.toLowerCase()} horn`:`Búðu til ${target}° horn`;r.value=10;verdict(z,null,'');draw()};
+ r.oninput=draw;$('.row',z).append(btn('✅ Staðfesta',()=>{if(over)return;const ok=kind?cur>0&&cur<180&&kindOf(cur)===kind:cur===target;if(ok){over=true;give(2);party();verdict(z,true,`🎉 Rétt, ${cur}°! +2 💖`)}else{nope();verdict(z,false,kind?`Þetta er ${kindOf(cur).toLowerCase()} horn.`:cur<target?'Aðeins of lítið, opnaðu meira.':'Aðeins of stórt.')}},'main'),btn('Næsta ➡️',next));next()}
+
+function slideGame(z){let from,to,dx,dy,over;
+ z.innerHTML='<h2>🚀 Hliðraðu einhyrningnum heim</h2><div class="pic p"></div><div class="msg" aria-live="polite"></div><div class="row c"></div><div class="row g"></div>';
+ /* húsið og einhyrningurinn standa kyrr; flugið sést sem slóð */
+ const draw=(end,won)=>{const t=(p,e,o=1,dx=0,dy=0,f=19)=>`<text x="${p[0]*U+U/2+dx}" y="${p[1]*U+U*.8+dy}" font-size="${f}" opacity="${o}" text-anchor="middle">${e}</text>`;
+  const c=p=>`${p[0]*U+U/2} ${p[1]*U+U/2}`,cell=(p,col)=>`<rect x="${p[0]*U}" y="${p[1]*U}" width="${U}" height="${U}" fill="${col}"/>`;
+  let s=cell(to,won?'#8fe3b0':'#ffe9a8')+cell(from,'#ffd0e8');
+  if(end)s+=`<path d="M${c(from)}L${c([end[0],from[1]])}L${c(end)}" fill="none" stroke="${won?'#1fae6a':'#a474ff'}" stroke-width="4" stroke-dasharray="6 5"/>`;
+  s+=t(to,'🏠');s+=won?t(to,'🦄',1,-7,-9,17):t(from,'🦄')+(end?t(end,'🦄',.4):'');
+  $('.p',z).innerHTML=gridSvg(10,8,s,340)};
+ const say=()=>verdict(z,null,dirTxt(dx,dy)||'Veldu hve langt');
+ const next=()=>{from=[rnd(10),rnd(8)];do to=[rnd(10),rnd(8)];while(to[0]===from[0]&&to[1]===from[1]);dx=dy=0;over=false;draw(from);say()};
+ [['⬅️',-1,0],['➡️',1,0],['⬆️',0,-1],['⬇️',0,1]].forEach(([e,a,b])=>{const k=btn(e,()=>{if(over)return;dx+=a;dy+=b;say()});k.setAttribute('aria-label',dirTxt(a,b));$('.c',z).append(k)});
+ $('.g',z).append(btn('✅ Staðfesta',()=>{if(over)return;const at=[from[0]+dx,from[1]+dy];draw(at,at[0]===to[0]&&at[1]===to[1]);if(at[0]===to[0]&&at[1]===to[1]){over=true;give(2);party();verdict(z,true,`🎉 Komin heim: ${dirTxt(dx,dy)}! +2 💖`)}else{nope();verdict(z,false,`Þú valdir ${dirTxt(dx,dy)||'ekkert'}, þá lendir hún hjá daufa einhyrningnum. Teldu aftur frá bleika reitnum 🌷`);dx=dy=0}},'main'),btn('Nýtt borð',next));next()}
+
+function paint(z){const N=10,on=new Map();let col='#ff94c2',axes=2;
+ z.innerHTML='<h2>🎨 Speglalist</h2><div>Málaðu og sjáðu spegilmyndina verða til!</div><div class="row a"></div><div class="row c"></div><svg class="board" viewBox="0 0 240 240"></svg><div class="row x"></div>';
+ const svg=$('svg',z),draw=()=>{let s='';for(let x=0;x<N;x++)for(let y=0;y<N;y++)s+=`<rect data-x="${x}" data-y="${y}" x="${x*U}" y="${y*U}" width="${U}" height="${U}" fill="${on.get(x+','+y)||'#fff'}" stroke="#f3b6d6"/>`;s+='<path d="M120 0V240" stroke="#5b21d6" stroke-width="3" pointer-events="none"/>';if(axes>1)s+='<path d="M0 120H240" stroke="#5b21d6" stroke-width="3" pointer-events="none"/>';svg.innerHTML=s};
+ svg.onclick=e=>{const d=e.target.dataset;if(d.x==null)return;const x=+d.x,y=+d.y,list=[[x,y],[N-1-x,y]];if(axes>1)list.push([x,N-1-y],[N-1-x,N-1-y]);const clear=on.get(x+','+y)===col;list.forEach(p=>clear?on.delete(p.join()):on.set(p.join(),col));beep([500+y*40]);draw()};
+ [[1,'1 spegilás'],[2,'2 spegilásar']].forEach(([n,t])=>$('.a',z).append(btn(t,()=>{axes=n;on.clear();draw()})));
+ ['#ff94c2','#a474ff','#ffd35c','#6fd6ff','#6fe0a0'].forEach(c=>{const b=btn('&nbsp;',()=>col=c);b.style.background=c;b.setAttribute('aria-label','Litur');$('.c',z).append(b)});
+ $('.x',z).append(btn('🧽 Hreinsa',()=>{on.clear();draw()}));draw()}
+
+function mandala(z){let step=45,col='#ff94c2',form='f';
+ z.innerHTML='<h2>❄️ Gluggaskraut með snúningi</h2><div class="pic p"></div><div class="msg" aria-live="polite"></div><div class="row s"></div><div class="row f"></div><div class="row c"></div>';
+ const draw=()=>{const shp={f:'M0 0H55V55H0Z',t:'M0 0L75 0L45 40Z',h:'M0 0C10-55 70-35 75 0C45-10 25 25 0 0Z'}[form];let s='';for(let i=0;i<360/step;i++)s+=`<path d="${shp}" transform="rotate(${i*step})" fill="${col}" fill-opacity=".45" stroke="#4a1242" stroke-width="1.5"/>`;$('.p',z).innerHTML=`<svg viewBox="-85 -85 170 170" width="330">${s}<circle r="4" fill="#4a1242"/></svg>`;$('.msg',z).textContent=`${360/step} form, hvert snúið um ${step}°. ${360/step} × ${step} = 360°`};
+ [120,90,60,45,30].forEach(n=>$('.s',z).append(btn(n+'°',()=>{step=n;draw()})));
+ [['f','Ferningur'],['t','Þríhyrningur'],['h','Blað']].forEach(([k,t])=>$('.f',z).append(btn(t,()=>{form=k;draw()})));
+ ['#ff94c2','#a474ff','#ffb300','#00a8e8','#18b56a'].forEach(c=>{const b=btn('&nbsp;',()=>{col=c;draw()});b.style.background=c;b.setAttribute('aria-label','Litur');$('.c',z).append(b)});draw()}
+
+hearts();status();home();
+</script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
+<script>document.getElementById('nullstilla').onclick=()=>{if(confirm('Eyða öllu sem þú hefur prófað?')){localStorage.removeItem(KEY);location.reload()}};</script>
+</body>
+</html>
