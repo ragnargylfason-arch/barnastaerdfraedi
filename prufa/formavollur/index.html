@@ -865,7 +865,29 @@ function unitQ(lv){const m=1+rnd(lv<2?3:8),t=1+rnd(9),h=lv<2?0:1+rnd(9),cm=Math.
 function errQ(lv){const w=lv<2?0:(1+rnd(5))*1000,t=2+rnd(6),h=1+rnd(8),small=w+(t-1)*100+h*10,big=w+t*100,S=comma(small,2),B=comma(big,1),P=(small-w)/10,Q=(big-w)/100;
  if(Math.random()<.35)return mc(`🔎 Stjarna segir: „${B} er stærri en ${S}, því ${comma(big,2)} er meira en ${S}.“ Er það rétt?`,YES,[`Nei, ${S} er stærri`,'Nei, þær eru jafn stórar'],`${comma(big,2)} og ${B} er sama talan.`,'',true);
  return mc(`🔎 Stjarna segir: „${S} er stærri en ${B}, því ${P} er stærra en ${Q}.“ Er það rétt?`,`Nei, ${B} er stærri, því ${comma(big,2)} er meira en ${S}`,[YES,'Nei, þær eru jafn stórar'],`Bættu núlli við ${B}: þá er það ${comma(big,2)}.`,'',true)}
-const TUGA=[cmpQ,cmpQ,cmpQ,orderQ,lineQ,gridQ,unitQ,errQ];
+/* létt upprifjun: námundun, plús og mínus */
+const num=m=>m%1000?comma(m,m%100?2:1):''+m/1000;
+const val=t=>+t.replace(',','.');
+const two=(right,cands)=>{const out=[];for(const c of cands){if(val(c)>0&&val(c)!==val(right)&&!out.some(x=>val(x)===val(c)))out.push(c);if(out.length===2)break}return out};
+function roundQ(lv){const w=1+rnd(lv<2?8:19),t=1+rnd(8),h=1+rnd(9),x=w*1000+t*100+(lv>1?h*10:0),X=num(x);
+ if(lv<3){const up=t>=5,r=''+(up?w+1:w);
+  return mc(`Námundaðu ${X} að næstu heilu tölu.`,r,two(r,[''+(up?w:w+1),lv>1?comma(w*1000+(t+(h>=5))*100,1):''+(up?w+2:w-1),''+(w+2)]),`Fyrsti aukastafurinn er ${t}. ${up?'Hann er 5 eða hærri, svo námundað er upp.':'Hann er minni en 5, svo námundað er niður.'}`,'',true)}
+ const up=h>=5,lo=w*1000+t*100,r=comma(up?lo+100:lo,1);
+ return mc(`Námundaðu ${X} að einum aukastaf.`,r,two(r,[comma(up?lo:lo+100,1),''+Math.round(x/1000),''+(w+1)]),`Annar aukastafurinn er ${h}. ${up?'Hann er 5 eða hærri, svo námundað er upp.':'Hann er minni en 5, svo námundað er niður.'}`,'',true)}
+function calcQ(lv){const plus=Math.random()<.5;let wa,wb,ta,tb,hb=0;
+ if(lv<3){wa=1+rnd(6);wb=1+rnd(5);
+  if(plus){if(lv<2){ta=1+rnd(7);tb=1+rnd(9-ta)}else{ta=2+rnd(8);tb=10-ta+rnd(ta)}}
+  else{wa=wb+1+rnd(4);if(lv<2){ta=2+rnd(8);tb=1+rnd(ta-1)}else{ta=1+rnd(8);tb=ta+1+rnd(9-ta)}}}
+ else{wb=rnd(4);wa=wb+1+rnd(4);ta=1+rnd(9);tb=1+rnd(8);hb=1+rnd(9)}
+ const a=wa*1000+ta*100,b=wb*1000+tb*100+hb*10,r=plus?a+b:a-b,A=num(a),B=num(b),R=num(r),cands=[];
+ if(lv===2)cands.push(plus?`${wa+wb},${ta+tb}`:`${wa-wb},${tb-ta}`);
+ if(lv===3&&plus&&ta+tb*10+hb<100)cands.push(`${wa+wb},${ta+tb*10+hb}`);
+ cands.push(...shuffle([num(r+1000),num(r+100),num(Math.max(0,r-100)),num(Math.max(0,r-1000))]));
+ const why=lv===3?`Bættu núlli við ${A}: ${comma(a,2)}. Reiknaðu svo ${comma(a,2)} ${plus?'+':'−'} ${B} = ${R}.`
+  :lv===2?`${plus?'Tíu tíundu hlutar verða einn heill.':'Taktu einn heilan í sundur í tíu tíundu hluta.'} Þá fæst ${R}.`
+  :`Reiknaðu heilar tölur sér og tíundu hluta sér: ${A} ${plus?'+':'−'} ${B} = ${R}.`;
+ return mc(`Hvað er ${A} ${plus?'+':'−'} ${B}?`,R,two(R,cands),why,'',true)}
+const TUGA=[cmpQ,cmpQ,cmpQ,orderQ,lineQ,gridQ,unitQ,errQ,roundQ,calcQ,calcQ];
 
 /* ---- margföldun og deiling inni í Blandað ---- */
 function margQ(){const m=P.mult||{},tabs=m.sel&&m.sel.length?m.sel:[2,5,10],a=pick(tabs),b=2+rnd(9),div=Math.random()<.35,r=div?b:a*b;
@@ -883,7 +905,9 @@ if(!SON){
   learn:()=>card('<h2>Tugabrot</h2>Komman skilur á milli <b>heilla</b> og <b>hluta</b>. Fyrsta sætið eftir kommu eru <b>tíundu hlutar</b>, næsta eru <b>hundraðshlutar</b>.')
    +card('<h3>0,1 eða 0,09?</h3>'+grids(100,90)+'<div class="tip">Ein súla er 0,1. Hún er 10 litlir reitir. 0,09 eru bara 9 reitir.</div>')
    +card('<h3>Hvor er stærri: 1,1 eða 1,09?</h3><table class="pv"><tr><th>Tala</th><th>Einingar</th><th>Tíundu hlutar</th><th>Hundraðs&shy;hlutar</th><th>m í cm</th></tr>'+pvRow('1,10',1,1,0,'110 cm')+pvRow('1,09',1,0,9,'109 cm')+'</table><div class="tip">Bættu núlli við svo aukastafirnir verði jafn margir: <b>1,10</b> er stærra en <b>1,09</b>.</div>')
-   +card('<h3>Á talnalínu</h3><div class="pic">'+line(1000,100,1)+'</div>Örin bendir á <b>1,1</b>.')};
+   +card('<h3>Á talnalínu</h3><div class="pic">'+line(1000,100,1)+'</div>Örin bendir á <b>1,1</b>.')
+   +card('<h3>Námundun</h3>3,7 er á milli 3 og 4, en nær 4.<div class="pic">'+line(3000,100,7)+'</div><div class="tip">Ef næsti stafur er <b>5 eða hærri</b> námundar þú upp, annars niður.</div>')
+   +card('<h3>Plús og mínus</h3>1,5 + 0,25<div class="step">1. Bættu núlli við: 1,50 + 0,25.</div><div class="step last">2. Komma undir kommu: svarið er 1,75.</div>')};
 }
 
 /* ---- sýnidæmi (ekki í körfuboltaútgáfunni) ---- */
@@ -914,7 +938,7 @@ open=function(c,tab='learn'){
  if(tab==='ex'){kids[1].className='';const box=nav.closest('.card').nextElementSibling;box.innerHTML='';example(box,c)}
  if(tab==='learn'&&!SON){const b=[...app.querySelectorAll('.main')].find(x=>x.textContent.includes('Ég er búin að skoða'));
   if(b){b.textContent='✅ Ég er búin að skoða, sýna mér dæmi!';b.onclick=()=>{P.seen[c]=1;save();party();open(c,'ex')}}}
- if(tab==='quiz'&&c==='tuga')[...app.querySelectorAll('.opts.one button')].forEach((b,i)=>{const t=['🌸 Stig 1: undir 1','🐴 Stig 2: stærri tölur','👑 Stig 3: meistari, þrír aukastafir'][i];b.textContent=(b.textContent.match(/^(🏆|🔒) /)||[''])[0]+t});
+ if(tab==='quiz'&&c==='tuga')[...app.querySelectorAll('.opts.one button')].forEach((b,i)=>{const t=['🌸 Stig 1: léttar tölur','🐴 Stig 2: stærri tölur','👑 Stig 3: meistari, þrír aukastafir'][i];b.textContent=(b.textContent.match(/^(🏆|🔒) /)||[''])[0]+t});
 };
 
 /* ---- Blandað: mest núverandi efni, inn á milli eldra ---- */
