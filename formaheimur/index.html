@@ -899,6 +899,90 @@ home=function(){view='home';app.innerHTML='';newsCard();
  app.append(row('📝 Taktu prófið',`${SON?9:15} spurningar${P.test?` · best ${P.test}%`:''}`,takeTest));
  app.append(btn('🌟 Hvað kann ég?',tasks,'link'));scrollTo(0,0)};
 })();
+/* ---------- samstilling milli tækja í gegnum lokaða GitHub-geymslu ----------
+   Lykillinn er aldrei í kóðanum. Hann er límdur inn í hvert tæki og geymdur þar.
+   Prófunarútgáfan samstillist aldrei. */
+(()=>{
+const TEST=KEY.endsWith('_prufa'),TK='formaSync';
+const API='https://api.github.com/repos/ragnargylfason-arch/framgangur/contents/'+(SON?'formavollur':'formaheimur')+'.json';
+const read=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+let token=TEST?'':read(),state='',last=0,running=null,again=false,timer=0;
+document.head.append(el('<style>.key{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:14px;border:3px solid #ffd35c;margin:8px 0}</style>'));
+
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const maxBy=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.max(+r[k]||0,+b[k]||0);return r};
+function mergeMult(a,b){if(!a)return b;if(!b)return a;const r={...a,...b};
+ for(const op of['m','d']){const x={...a[op]};for(const k in b[op]||{})if(!x[k]||(b[op][k].t||0)>=(x[k].t||0))x[k]=b[op][k];r[op]=x}
+ const best=[a.best,b.best].filter(Boolean);if(best.length)r.best=Math.min(...best);
+ const d=(a.day||0)>(b.day||0)?a:b;if(d.day){r.day=d.day;r.streak=d.streak}return r}
+/* sameinar tvær stöður: hærri árangur gildir, annað tekið úr nýrri stöðunni */
+function join(a,b){const[o,n]=(b.t||0)>(a.t||0)?[a,b]:[b,a],r={...o,...n};
+ r.hearts=Math.max(o.hearts||0,n.hearts||0);r.test=Math.max(o.test||0,n.test||0);r.t=Math.max(o.t||0,n.t||0);
+ for(const k of['seen','weak','list'])r[k]={...o[k],...n[k]};
+ r.lvl=maxBy(o.lvl,n.lvl);r.at=maxBy(o.at,n.at);
+ r.last=n.last||o.last||'';if(n.lastGeo||o.lastGeo)r.lastGeo=n.lastGeo||o.lastGeo;
+ const m=mergeMult(o.mult,n.mult);if(m)r.mult=m;delete r.news;return r}
+/* breytir P á staðnum, svo leikur sem er í gangi haldi sömu hlutum */
+const put=(into,from)=>{for(const k in from)obj(from[k])&&obj(into[k])?put(into[k],from[k]):into[k]=from[k]};
+const canon=x=>obj(x)?'{'+Object.keys(x).sort().filter(k=>k!=='t'&&k!=='news'&&x[k]!==undefined).map(k=>k+':'+canon(x[k])).join()+'}':JSON.stringify(x);
+const cvLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY+'_cv'))||{}}catch(e){return{}}};
+/* ef kafli hefur breyst mikið síðan staðan var vistuð fækkar demöntum um einn, eins og í tækinu */
+const age=(p,from,to)=>{const lvl={...p.lvl};for(const c in to)if((from[c]||1)<to[c]&&lvl[c]>1)lvl[c]--;return{...p,lvl}};
+const enc=s=>btoa(unescape(encodeURIComponent(s))),dec=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const call=(key,opt={})=>fetch(API,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}});
+const fail=code=>Object.assign(new Error('sync'),{code});
+
+async function cycle(key){
+ for(let i=0;i<3;i++){
+  const g=await call(key);let sha,far=null;
+  if(g.ok){const j=await g.json();sha=j.sha;try{far=JSON.parse(dec(j.content))}catch(e){throw fail('file')}}else if(g.status!==404)throw fail(g.status);
+  const here=cvLocal(),cv=maxBy(here,far&&far.cv);
+  if(far&&far.p){const before=canon(P),news=P.news,all=join(age({...P},here,cv),age(far.p,far.cv||{},cv));
+   put(P,all);if(news)P.news=news;
+   try{localStorage.setItem(KEY,JSON.stringify(P));localStorage.setItem(KEY+'_cv',JSON.stringify(cv))}catch(e){}
+   if(canon(P)!==before){hearts();if(view==='home')home()}
+   if(canon(far.p)===canon(P)&&canon(far.cv||{})===canon(cv))return}
+  const data={...P};delete data.news;
+  const w=await call(key,{method:'PUT',body:JSON.stringify({message:'Framgangur',content:enc(JSON.stringify({v:1,cv,p:data})),sha})});
+  if(w.ok)return;
+  if(w.status!==409&&w.status!==422)throw fail(w.status)}
+ throw fail(409)}
+
+const WHY={401:'Lykillinn virkar ekki. Hann gæti verið útrunninn eða ekki afritaður allur.',403:'Lykillinn má ekki skrifa. Veldu „Contents: Read and write“ þegar þú býrð hann til.',404:'Finn ekki geymsluna „framgangur“, eða lykillinn nær ekki í hana.',file:'Skráin í geymslunni er skemmd. Framgangurinn í tækinu er óhreyfður.'};
+const why=e=>WHY[e.code]||(e.code?'GitHub svaraði með villu. Reyndu aftur seinna.':'Næ ekki sambandi. Framgangurinn vistast í tækinu og samstillist seinna.');
+const clock=()=>new Date(last).toTimeString().slice(0,5);
+function sync(){
+ if(!token)return Promise.resolve();
+ if(running){again=true;return running}
+ const key=token;state='busy';status();
+ running=cycle(key).then(()=>{last=Date.now();state='ok'},e=>{state=why(e)}).finally(()=>{running=null;status();if(again){again=false;later(1000)}});
+ return running}
+function later(ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;sync()},ms)}
+
+const status0=status,save0=save,home0=home;
+status=function(){status0();if(!token||!stored)return;$('#saved').textContent=state==='ok'?`☁️ Samstillt kl. ${clock()}`:state==='busy'||!state?'☁️ Samstilli…':'⚠️ Náði ekki að samstilla. Vistað í tækinu.'};
+save=function(){save0();if(token)later(4000)};
+home=function(){home0();app.append(btn('☁️ Samstilling',screen,'link'))};
+
+function screen(){view='sync';app.innerHTML='';const r=el('<div class="row"></div>');r.append(btn('🏠 Heim',home));
+ const z=el('<div class="card"></div>');app.append(r,z);scrollTo(0,0);
+ if(TEST){z.innerHTML='<h2>☁️ Samstilling</h2><p>Prófunarútgáfan samstillist ekki, svo hún hefur aldrei áhrif á árangur krakkanna.</p>';return}
+ if(!token){z.innerHTML='<h2>☁️ Samstilling</h2><p><b>Fyrir foreldra:</b> límdu aðgangslykilinn hér einu sinni. Þá fylgir framgangurinn á milli tækja.</p><input class="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Límdu lykilinn hér" aria-label="Aðgangslykill"><div class="msg" aria-live="polite"></div><div class="row"></div>';
+  const go=btn('✅ Tengja',async()=>{const key=$('input',z).value.trim();if(!key)return verdict(z,false,'Límdu fyrst lykilinn í reitinn.');
+   go.disabled=true;verdict(z,null,'Tengist…');
+   try{token=key;await cycle(key);last=Date.now();state='ok';localStorage.setItem(TK,key);status();screen()}
+   catch(e){token='';go.disabled=false;status();verdict(z,false,why(e))}},'main');
+  $('.row',z).append(go);return}
+ z.innerHTML=`<h2>☁️ Samstilling</h2><p>✅ Tækið er tengt.</p><div class="msg" aria-live="polite"></div><div class="row"></div>`;
+ const show=()=>{if(view==='sync')verdict(z,state==='ok'?true:state==='busy'?null:false,state==='ok'?`Síðast samstillt kl. ${clock()}.`:state==='busy'?'Samstilli…':state||'Ekki enn samstillt.')};
+ let sure=false;const off=btn('Aftengja',()=>{if(!sure){sure=true;off.textContent='Ýttu aftur til að aftengja';return}
+  token='';state='';clearTimeout(timer);try{localStorage.removeItem(TK)}catch(e){}status();screen()});
+ $('.row',z).append(btn('🔄 Samstilla núna',async()=>{const p=sync();show();await p;show()},'main'),off);show()}
+
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();else if(timer){clearTimeout(timer);timer=0;sync()}});
+addEventListener('online',()=>sync());
+setTimeout(sync,0);
+})();
 /* ---------- leikir ---------- */
 const GAMES={split:'✂️ Skiptu forminu',measure:'📏 Mældu hornið',guess:'🔮 Giskaðu',build4:'🛠️ Formasmiðja',build3:'🛠️ Formasmiðja',hunt:'🎯 Formaveiði',riddle:'🕵️ Hver er ég?',angle:'📐 Hornameistari',slide:'🚀 Komdu hestinum heim',paint:'🎨 Speglalist',mandala:'❄️ Gluggaskraut'};
 const PLAY={split:splitGame,measure:measureGame,guess:guessGame,build4:b=>build(b,4),build3:b=>build(b,3),hunt,riddle,angle:angleGame,slide:slideGame,paint,mandala};
