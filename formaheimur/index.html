@@ -210,14 +210,15 @@ function turnQ(lv){if(Math.random()<.25){const x=pick(lv===1?[15,30,45]:lv===2?[
 const GEN={ferh:lv=>Math.random()<.18?linesQ(lv):shapeQ(QUADS,lv),thri:lv=>shapeQ(TRIS,lv),horn:angleQ,sams:samsQ,summa:sumQ,flut:lv=>Math.random()<.5?transQ(lv):slideQ(lv),speg:mirrorQ,snun:turnQ};
 
 /* ---------- ein umferð af spurningum; rangar koma aftur ---------- */
-function round(box,list,done){
+const dayCap=(k,max)=>{const d=Math.floor(Date.now()/864e5),m=P[k]=P[k]&&P[k].d===d?P[k]:{d,n:0};if(m.n>=max)return false;m.n++;return true};
+function round(box,list,done,earn=()=>true){
  let queue=list.slice(),total=list.length,got=0,first=0;
  (function next(){
   if(!queue.length)return done(first,total);
   const it=queue[0],Q=it.make();box.innerHTML=`<div class="bar"><i style="width:${got/total*100}%"></i></div><h2>${Q.q}</h2><div class="pic">${Q.pic||''}</div><div class="area"></div><div class="msg" aria-live="polite"></div><div class="row go"></div>`;
   const msg=$('.msg',box),go=$('.go',box);
   function answer(ok){(P.at=P.at||{})[it.c]=Date.now();if(Q.after)$('.pic',box).innerHTML=Q.after;queue.shift();
-   if(ok){got++;if(!it.missed){first++;P.weak[it.c]=Math.max(0,(P.weak[it.c]||0)-1)}give(1);got===total?party():yay()}
+   if(ok){got++;if(!it.missed){first++;P.weak[it.c]=Math.max(0,(P.weak[it.c]||0)-1)}if(earn())give(1);else save();got===total?party():yay()}
    else{it.missed=true;P.weak[it.c]=Math.min(9,(P.weak[it.c]||0)+1);save();nope();queue.splice(Math.min(3,queue.length),0,it)}
    msg.className='msg '+(ok?'ok':'no');msg.textContent=(ok?'✨ Rétt! ':'🌷 Góð tilraun! Þessi kemur aftur. ')+Q.why;go.innerHTML='';const b=btn('Næsta ➡️',next,'main');go.append(b);b.scrollIntoView({block:'nearest'})}
   if(Q.type==='cells'){const sel=new Set(),svg=el('<svg class="board" viewBox="-2 -2 '+(Q.w*U+4)+' '+(Q.h*U+4)+'"></svg>');let over=false;
@@ -476,15 +477,22 @@ function open(c,tab='learn'){view=c;P.last=c;save();const C=CHAPTERS[c];app.inne
  else games(box,c);
  scrollTo(0,0)}
 const LV=['🌸 Stig 1: með hjálp','🐴 Stig 2: snúin og lituð form','👑 Stig 3: meistari, lítil hjálp'];
-function levels(box,c){box.innerHTML=card('<h2>Veldu stig</h2>Fáðu 4 af 6 rétt í fyrstu tilraun til að fá demant og opna næsta stig.<div class="opts one" style="margin-top:12px"></div>');
- const o=$('.opts',box),have=P.lvl[c]||0;
- const start=i=>{P.seen[c]=1;save();const z=el('<div class="card"></div>');box.innerHTML='';box.append(z);
-   round(z,Array.from({length:6},()=>({c,make:()=>GEN[c](i+1)})),(first,total)=>{const pass=first>=4;if(pass){P.lvl[c]=Math.max(P.lvl[c]||0,i+1);give(5);party()}
-    z.innerHTML=`<h2>${pass?'👑 Demantur í hús!':'🌷 Vel gert, þú kláraðir!'}</h2><p>${first} af ${total} réttar í fyrstu tilraun.${pass?' +5 💖':' Haltu áfram og reyndu við demantinn.'}</p><div class="row"></div>`;
-    const r=$('.row',z);r.append(btn('🔁 6 nýjar spurningar',()=>start(i),'main'));
+const LVT=['🌸 Stig 1: léttar tölur','🐴 Stig 2: stærri tölur','👑 Stig 3: meistari, þrír aukastafir'];
+const nextChapter=c=>{const i=CH.indexOf(c);if(i<0)return null;return[...CH.slice(i+1),...CH.slice(0,i)].find(x=>(P.lvl[x]||0)<3)||null};
+function levels(box,c,chooser){const names=c==='tuga'?LVT:LV,have=P.lvl[c]||0;
+ const start=i=>{P.seen[c]=1;save();const was=P.lvl[c]||0,fresh=i>=was,z=el('<div class="card"></div>'),chip=el('<div class="tip"></div>');
+   chip.innerHTML=`<b>${names[i]}</b><br>${fresh?'Náðu 4 af 6 réttum í fyrstu tilraun til að komast á næsta stig.':'Þetta stig er þegar komið. Þetta er frjáls æfing.'}`;box.innerHTML='';box.append(chip,z);
+   round(z,Array.from({length:6},()=>({c,make:()=>GEN[c](i+1)})),(first,total)=>{const pass=first>=4,win=pass&&fresh;if(win){P.lvl[c]=Math.max(was,i+1);give(5);party()}else if(pass)party();
+    z.innerHTML=`<h2>${win?'👑 Demantur í hús!':pass?'⭐ Flott æfing!':'🌷 Vel gert, þú kláraðir!'}</h2><p>${first} af ${total} réttar í fyrstu tilraun.${win?' +5 💖':pass?'':' Haltu áfram og reyndu við demantinn.'}</p><div class="row"></div>`;
+    const r=$('.row',z),nx=nextChapter(c);
     if(pass&&i<2)r.append(btn('⬆️ Næsta stig',()=>start(i+1),'main'));
-    r.append(btn('Velja stig',()=>open(c,'quiz')),btn('🔍 Skoða aftur',()=>open(c,'learn')),btn('🏠 Heim',home))});scrollTo(0,0)};
- LV.forEach((n,i)=>{const b=btn((have>i?'💎 ':i>have?'🔒 ':'')+n,()=>start(i));
+    else if(pass){r.append(btn(CH.includes(c)?(nx?`➡️ Næsti kafli: ${CHAPTERS[nx].n}`:'🌈 Blandað'):'🌈 Blandað',()=>nx?open(nx,P.seen[nx]?'quiz':'learn'):mixed(),'main'),btn('🔁 Æfa meira',()=>start(i)))}
+    else r.append(btn('🔁 6 nýjar spurningar',()=>start(i),'main'));
+    r.append(btn('Velja stig',()=>levels(box,c,true)),btn('🔍 Skoða aftur',()=>open(c,'learn')),btn('🏠 Heim',home))},()=>false);scrollTo(0,0)};
+ if(!chooser)return start(Math.min(have,2));
+ box.innerHTML=card('<h2>Veldu stig</h2>Fáðu 4 af 6 rétt í fyrstu tilraun til að fá demant og opna næsta stig.<div class="opts one" style="margin-top:12px"></div>');
+ const o=$('.opts',box);
+ names.forEach((n,i)=>{const b=btn((have>i?'💎 ':i>have?'🔒 ':'')+n,()=>start(i));
   b.disabled=i>have;o.append(b)})}
 function mixed(){view='mix';app.innerHTML='';const z=el('<div class="card"></div>'),r=el('<div class="row"></div>');r.append(btn('🏠 Heim',home));app.append(r,z);
  const pool=[];seenList().forEach(c=>{for(let i=0;i<1+Math.min(3,P.weak[c]||0);i++)pool.push(c)});
@@ -633,7 +641,7 @@ function practise(){const m=M(),pool=[];m.sel.forEach(a=>{for(let b=1;b<=10;b++)
   [1,2,3,4,5,6,7,8,9,'⌫',0,'✅'].forEach(k=>$('.keys',z).append(btn(''+k,()=>{if(busy)return;if(k==='⌫')ans=ans.slice(0,-1);else if(k==='✅')return submit();else if(ans.length<3)ans+=k;show()},k==='✅'?'main':'')));
   function submit(){if(!ans)return;const ok=+ans===right;
    if(fix){if(!ok){ans='';show();return nope()}n++;return next()}
-   f.s=ok?f.s+1:0;f.t=Date.now();if(ok&&f.s>=(Math.min(a,b)<=3?2:3))f.ok=1;if(!ok)f.ok=0;st[fk(a,b)]=f;if(ok){got++;give(1)}else save();
+   f.s=ok?f.s+1:0;f.t=Date.now();if(ok&&f.s>=(Math.min(a,b)<=3?2:3))f.ok=1;if(!ok)f.ok=0;st[fk(a,b)]=f;if(ok){got++;if(dayCap('multH',30))give(1);else save()}else save();
    msg.className='msg '+(ok?'ok':'no');
    if(ok){busy=true;msg.textContent='✨ Rétt!';yay();setTimeout(()=>{n++;z.isConnected&&next()},900)}
    else{nope();fix=true;msg.textContent=`Svarið er ${right}. Skrifaðu það til að muna það.`;ans='';show()}}
@@ -862,7 +870,6 @@ open=function(c,tab='learn'){
  if(tab==='ex'){kids[1].className='';const box=nav.closest('.card').nextElementSibling;box.innerHTML='';example(box,c)}
  if(tab==='learn'&&!SON){const b=[...app.querySelectorAll('.main')].find(x=>x.textContent.includes('Ég er búin að skoða'));
   if(b){b.textContent='✅ Ég er búin að skoða, sýna mér dæmi!';b.onclick=()=>{P.seen[c]=1;save();party();open(c,'ex')}}}
- if(tab==='quiz'&&c==='tuga')[...app.querySelectorAll('.opts.one button')].forEach((b,i)=>{const t=['🌸 Stig 1: léttar tölur','🐴 Stig 2: stærri tölur','👑 Stig 3: meistari, þrír aukastafir'][i];b.textContent=(b.textContent.match(/^(💎|🔒) /)||[''])[0]+t});
 };
 
 /* ---- Blandað: mest núverandi efni, inn á milli eldra ---- */
@@ -876,7 +883,7 @@ mixed=function(){view='mix';app.innerHTML='';const z=el('<div class="card"></div
  const{now,old}=groups(),nOld=now.length?(old.length?3:0):10;
  const list=shuffle([...(now.length?draw_(now,10-nOld):[]),...(nOld?draw_(old,nOld):[])]);
  const lvl=c=>Math.min(3,(P.lvl[c]||0)+1);
- round(z,list.map(c=>({c,make:c==='marg'?margQ:()=>GEN[c](lvl(c))})),(first,total)=>{party();z.innerHTML=`<h2>${SON?'🎯 Búinn!':'🌈 Búin!'}</h2><p>${first} af ${total} réttar í fyrstu tilraun.</p><div class="row"></div>`;$('.row',z).append(btn('🔁 10 nýjar spurningar',mixed,'main'),btn('🏠 Heim',home))});scrollTo(0,0)};
+ round(z,list.map(c=>({c,make:c==='marg'?margQ:()=>GEN[c](lvl(c))})),(first,total)=>{party();z.innerHTML=`<h2>${SON?'🎯 Búinn!':'🌈 Búin!'}</h2><p>${first} af ${total} réttar í fyrstu tilraun.${P.mixH&&P.mixH.n>=20?' Í dag er búið að safna hámarki úr Blandað.':''}</p><div class="row"></div>`;$('.row',z).append(btn('🔁 10 nýjar spurningar',mixed,'main'),btn('🏠 Heim',home))},()=>dayCap('mixH',20));scrollTo(0,0)};
 
 /* ---- valmyndir ---- */
 const row=(title,sub,fn)=>btn(`<span><b>${title}</b><small>${sub}</small></span><span class="arr">›</span>`,fn,'menu');
