@@ -1211,7 +1211,7 @@ function turnGame(z,c){const easy=shuffle([3,4,6]),angleTasks=[...easy,8],countT
    else{nope();const total=ask==='angle'?n*sel:sel*step;verdict(z,false,(total<360?'Hringurinn fyllist ekki. ':'Armarnir fara meira en hringinn. ')+'Allur hringurinn er 360°.')}},'main');
   (ask==='angle'?[30,45,60,90,120]:[4,5,6,8,12]).forEach(v=>{const b=btn(ask==='angle'?v+'°':''+v,()=>{if(over)return;sel=v;[...$('.o',z).children].forEach(x=>x.classList.toggle('on',x===b));verdict(z,null,'')});$('.o',z).append(b)});
   $('.g',z).append(check)})()}
-if(!SON){PLAY.paint=mirrorGame;PLAY.mandala=turnGame;GAMES.paint='🪞 Speglaðu myndina'}
+if(!SON){PLAY.mirror=mirrorGame;PLAY.turn=turnGame;GAMES.mirror='🪞 Speglaðu myndina';GAMES.turn='❄️ Gluggaskraut';CHAPTERS.speg.games=['mirror','paint'];CHAPTERS.snun.games=['turn','mandala']}
 
 hearts();status();home();
 </script>
